@@ -2,8 +2,13 @@
   Everything you'd want to change lives in this file.
 
   SITE   your name, the words on the landing (outside the house) and on the gallery wall.
-  WALLS  the three walls of the living room. Each wall holds one or more
-         projects, and the wall screen shows one project at a time.
+  ROOMS  the rooms of the house. Each room holds one or more projects, and the
+         screen in that room shows one project at a time.
+
+  For each room:
+    id        which render it uses (a folder in assets/rooms)
+    label     its name, shown on the gallery frames and in the room
+    short     a shorter name for the tabs on phones
 
   For each project:
     name      short name, shown in the caption
@@ -19,11 +24,11 @@
 
   And for its print on the gallery wall:
     frame     which frame it hangs in, 1 to 13 (left to right, top row first)
-    room      the room it belongs to, printed small at the top
     title     the words on the print (defaults to name)
     print     the print's color
     ink       "dark" or "light" lettering on the print
 
+  To move a project to another room, cut it from one room's items and paste it into another's.
   Lines marked TODO are placeholders for you to fill in.
 */
 
@@ -47,54 +52,24 @@ window.SITE = {
   },
 };
 
-window.WALLS = [
+window.ROOMS = [
   {
-    id: "left", label: "Creative",
+    id: "kitchen", label: "Kitchen", short: "Kitchen",
     items: [
       {
-        id: "music", name: "Music", eyebrow: "Music",
-        headline: ["Every genre.", "First songs."],
-        line: "Guitar, voice and Suno. My first songs are in progress.",
-        body: "I love music of every kind and I play guitar. This is where my first songs will live, written on guitar and shaped in Suno.",
-        stats: [["Guitar", "written on"], ["Suno", "shaped in"], ["All", "genres"]],
-        accent: "#D3A0A8", art: "record",
-        link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
-        frame: 1, room: "Creative room", print: "#B47C85", ink: "dark",
-      },
-      {
-        id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",
-        headline: ["One quiet", "place for what", "needs me."],
-        line: "My calendar, lists and agent tasks on one calm board.",
-        body: "A personal hub that pulls my calendar, lists and the tasks my AI agents share into one calm board. I built it because my attention was scattered across too many apps.",
-        stats: [["Daily", "in use"], ["MCP", "connector"], ["Open", "source"]],
-        accent: "#D9B27E", art: "board",
-        link: { label: "Source on GitHub", href: "" },        // TODO: public repo URL
-        frame: 9, room: "Creative room", print: "#CDA76F", ink: "dark",
-      },
-      {
-        id: "familyhub", name: "Family hub", eyebrow: "For my family",
-        headline: ["A hub for", "my family."],
-        line: "A shared place for my family. More here once it has walls.",      // TODO: one line on what it is
-        body: "This one is early. I'll fill this in as it takes shape.",          // TODO: a few sentences
-        stats: [["Framing", "status"]],
-        accent: "#A9B89A", art: "frame",
-        link: { label: "", href: "" },
-        frame: 10, room: "Creative room", print: "#8A997A", ink: "dark",
-      },
-      {
-        id: "game", name: "First game", eyebrow: "In the workshop",
-        headline: ["A small game,", "still framing."],
-        line: "A playable build lands here first, then on X.",
-        body: "The studs are up and the walls are not. When there is something to play, it shows up on this screen first.",
-        stats: [["Framing", "status"], ["Web", "plays in"]],
-        accent: "#BDBAB0", art: "frame",
-        link: { label: "", href: "" },
-        frame: 12, room: "Creative room", print: "#57544F", ink: "light",
+        id: "clients", name: "Sites for local businesses", eyebrow: "What's cooking",
+        headline: ["Cooking up", "sites for local", "businesses."],
+        line: "Simple, fast websites for local businesses. The first ones are in the oven now.",
+        body: "Hours, services, a way to book or order, and nothing in the way. Each site shows up on this screen as it goes live.",
+        stats: [["Local", "businesses"], ["Phone", "first"], ["Cooking", "right now"]],
+        accent: "#DDA27C", art: "browser",
+        link: { label: "", href: "" },                        // TODO: how to reach you (X handle or email)
+        frame: 8, title: "Sites for local businesses", print: "#C4875F", ink: "dark",
       },
     ],
   },
   {
-    id: "center", label: "About me",
+    id: "living", label: "Living room", short: "Living",
     items: [
       {
         id: "brian", name: "Meet Brian", eyebrow: "About me",
@@ -105,7 +80,7 @@ window.WALLS = [
         accent: "#D8CDBB", art: "hello",
         photo: "",                                            // TODO: a photo of you, e.g. "assets/brian.jpg"
         link: { label: "Follow on X", href: "" },             // TODO: x.com/yourhandle
-        frame: 5, room: "Living room", print: "#2B2927", ink: "light",
+        frame: 5, print: "#2B2927", ink: "light",
       },
       {
         id: "visionlive", name: "VisionLive", eyebrow: "My business",
@@ -115,22 +90,52 @@ window.WALLS = [
         stats: [["Live", "ETA"], ["One", "shared record"], ["Building", "status"]],
         accent: "#9DB4D0", art: "eta",
         link: { label: "Visit VisionLive", href: "" },        // TODO: live site URL
-        frame: 2, room: "My business", print: "#566F8C", ink: "light",
+        frame: 2, print: "#566F8C", ink: "light",
       },
     ],
   },
   {
-    id: "right", label: "Client sites",
+    id: "creative", label: "Creative room", short: "Creative",
     items: [
       {
-        id: "clients", name: "Small business sites", eyebrow: "Client sites",
-        headline: ["Sites for small", "businesses."],
-        line: "Simple, fast websites for local businesses. The first builds hang here as they launch.",
-        body: "Hours, services, a way to book or order, and nothing in the way. This wall fills in as each site goes live.",
-        stats: [["Local", "businesses"], ["Phone", "first"]],
-        accent: "#DDA27C", art: "browser",
-        link: { label: "", href: "" },                        // TODO: how to reach you (X handle or email)
-        frame: 8, room: "Kitchen", title: "Sites for local businesses", print: "#C4875F", ink: "dark",
+        id: "music", name: "Music", eyebrow: "Music",
+        headline: ["Every genre.", "First songs."],
+        line: "Guitar, voice and Suno. My first songs are in progress.",
+        body: "I love music of every kind and I play guitar. This is where my first songs will live, written on guitar and shaped in Suno.",
+        stats: [["Guitar", "written on"], ["Suno", "shaped in"], ["All", "genres"]],
+        accent: "#D3A0A8", art: "record",
+        link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
+        frame: 1, print: "#B47C85", ink: "dark",
+      },
+      {
+        id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",
+        headline: ["One quiet", "place for what", "needs me."],
+        line: "My calendar, lists and agent tasks on one calm board.",
+        body: "A personal hub that pulls my calendar, lists and the tasks my AI agents share into one calm board. I built it because my attention was scattered across too many apps.",
+        stats: [["Daily", "in use"], ["MCP", "connector"], ["Open", "source"]],
+        accent: "#D9B27E", art: "board",
+        link: { label: "Source on GitHub", href: "" },        // TODO: public repo URL
+        frame: 9, print: "#CDA76F", ink: "dark",
+      },
+      {
+        id: "familyhub", name: "Family hub", eyebrow: "For my family",
+        headline: ["A hub for", "my family."],
+        line: "A shared place for my family. More here once it has walls.",      // TODO: one line on what it is
+        body: "This one is early. I'll fill this in as it takes shape.",          // TODO: a few sentences
+        stats: [["Framing", "status"]],
+        accent: "#A9B89A", art: "frame",
+        link: { label: "", href: "" },
+        frame: 10, print: "#8A997A", ink: "dark",
+      },
+      {
+        id: "game", name: "First game", eyebrow: "In the workshop",
+        headline: ["A small game,", "still framing."],
+        line: "A playable build lands here first, then on X.",
+        body: "The studs are up and the walls are not. When there is something to play, it shows up on this screen first.",
+        stats: [["Framing", "status"], ["Web", "plays in"]],
+        accent: "#BDBAB0", art: "frame",
+        link: { label: "", href: "" },
+        frame: 12, print: "#57544F", ink: "light",
       },
     ],
   },

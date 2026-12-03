@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brian Bernal · A space where I'm building</title>
-<meta name="description" content="Brian Bernal makes websites for local businesses. This house holds everything he is building: step inside and pick a frame on the gallery wall to see a project.">
+<meta name="description" content="Brian Bernal makes websites for local businesses. This house holds everything he is building: step inside, pick a frame on the gallery wall, and walk into its room.">
 <meta property="og:title" content="Brian Bernal · A space where I'm building">
 <meta property="og:description" content="I make websites for local businesses, and this house holds everything I'm working on. Step inside.">
 <meta property="og:type" content="website">
@@ -20,10 +20,11 @@
     var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
     var light = h < 5.75 || h >= 20.5 ? "night" : h < 8 || h >= 17.5 ? "dusk" : "day";
     var at = decodeURIComponent(location.hash.slice(1));
-    var scene = !at || at === "outside" ? "outside" : at === "gallery" ? "gallery" : "living";
-    var wide = { outside: 170, gallery: 190, living: 270 }[scene];
+    var scene = !at || at === "outside" ? "outside" : at === "gallery" ? "gallery" : "room";
+    var wide = { outside: 170, gallery: 190 }[scene];
     document.documentElement.dataset.light = light;
     document.documentElement.dataset.scene = scene;
+    if (!wide) return;   // a link straight into a room: room.js knows which picture that is
     var l = document.createElement("link");
     l.rel = "preload"; l.as = "image"; l.type = "image/avif";
     l.imageSrcset = "assets/rooms/" + scene + "/" + light + "-1280.avif 1280w, assets/rooms/" + scene + "/" + light + "-1920.avif 1920w";
@@ -46,14 +47,7 @@
         <div class="shots"></div>
         <div class="frames" id="frames"></div>
       </div>
-      <!-- the living room -->
-      <div class="stage" data-stage="living">
-        <div class="shots"></div>
-        <div class="glow" id="glow"></div>
-        <div class="screen" id="screen" role="button" tabindex="0" aria-label="Step closer to the wall screen">
-          <article class="panel" id="panel" aria-live="polite"></article>
-        </div>
-      </div>
+      <!-- the rooms (kitchen, living room, creative room) are added here by room.js, from content.js -->
     </div>
   </div>
   <div class="veil" id="veil"></div>
@@ -100,9 +94,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
       </button>
       <button type="button" class="zoom" id="zoom" aria-pressed="false">Step closer</button>
-      <button type="button" class="into" id="into">Living room
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-      </button>
     </nav>
   </div>
 </main>

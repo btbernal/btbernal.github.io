@@ -1,9 +1,10 @@
 /*
   The house.
-  Three scenes, each an AI-rendered still with real HTML laid over it:
+  Every scene is an AI-rendered still with real HTML laid over it:
     outside   the landing. Says what this is; the front door is the way in.
-    gallery   the wall just inside. One frame per project.
-    living    the living room. Its wall screen plays the projects in assets/content.js.
+    gallery   the wall just inside. One frame per project, each leading to its room.
+    rooms     the kitchen, the living room, the creative room. Each has a screen that
+              plays that room's projects from assets/content.js.
   This file fits each still to the window, picks day, dusk or night from the visitor's
   clock, and walks the camera from one scene to the next.
 */
@@ -11,38 +12,56 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
-  const room = $("#room"), camera = $("#camera"), veil = $("#veil");
-  const screen = $("#screen"), panel = $("#panel"), glow = $("#glow"), caption = $("#caption");
-  const SHOTS = window.ROOM_SHOTS, SITE = window.SITE, WALLS = window.WALLS;
-  const SCENES = ["outside", "gallery", "living"];
-  const stages = {};
-  SCENES.forEach(s => (stages[s] = $(`[data-stage="${s}"]`)));
+  const room = $("#room"), camera = $("#camera"), veil = $("#veil"), caption = $("#caption");
+  const SHOTS = window.ROOM_SHOTS, SITE = window.SITE;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canHover = matchMedia("(hover: hover)").matches;
   const saveData = navigator.connection && navigator.connection.saveData;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const mid = (a, b) => (a + b) / 2;
 
-  // every project, in wall order; and the ones that hang on the gallery wall, in frame order
-  const slides = [];
-  WALLS.forEach(wall => wall.items.forEach((item, n) => slides.push({ ...item, wall, n })));
+  /* ---------- the rooms, and the screen in each ---------- */
+
+  // A room's panel is laid out at a fixed design height, then warped onto the four corners of its screen.
+  const PH = 652;
+  const stages = { outside: $('[data-stage="outside"]'), gallery: $('[data-stage="gallery"]') };
+  const R = {}, slides = [];
+  window.ROOMS.filter(r => SHOTS[r.id] && SHOTS[r.id].screen && r.items.length).forEach(r => {
+    const shot = SHOTS[r.id], S = shot.screen;
+    const x0 = mid(S[0][0], S[3][0]), x1 = mid(S[1][0], S[2][0]), y0 = mid(S[0][1], S[1][1]), y1 = mid(S[2][1], S[3][1]);
+    const PW = Math.round((PH * (x1 - x0) * shot.aspect) / (y1 - y0));
+    const stage = document.createElement("div");
+    stage.className = "stage";
+    stage.dataset.stage = r.id;
+    stage.innerHTML = `<div class="shots"></div><div class="glow"></div>
+      <div class="screen" role="button" tabindex="0" aria-label="Step closer to the screen"><article class="panel" aria-live="polite"></article></div>`;
+    $(".drift").appendChild(stage);
+    const screen = $(".screen", stage), glow = $(".glow", stage);
+    screen.style.width = glow.style.width = PW + "px";
+    screen.style.height = glow.style.height = PH + "px";
+    // something hanging in front of the screen (the kitchen's pendant light): cut its outline out of the panel
+    if (shot.cut) {
+      const pts = shot.cut.map(([x, y]) => `${(((x - x0) / (x1 - x0)) * PW).toFixed(1)}px ${(((y - y0) / (y1 - y0)) * PH).toFixed(1)}px`);
+      screen.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${pts.join(", ")}, ${pts[0]}, 0 0)`;
+    }
+    const me = (R[r.id] = { ...r, S, x0, x1, y0, y1, PW, view: shot.view || [0, 0, 1, 1], screen, glow, panel: $(".panel", stage), cur: 0 });
+    stages[r.id] = stage;
+    r.items.forEach((item, n) => slides.push({ ...item, room: me, n }));
+  });
+  const ROOMS = Object.values(R);
+  const SCENES = ["outside", "gallery", ...ROOMS.map(r => r.id)];
+  const depth = sc => (sc === "outside" ? 0 : sc === "gallery" ? 1 : 2);   // how far into the house a scene is
+
+  // the projects that hang on the gallery wall, in frame order
   const FRAMES = SHOTS.gallery.frames, DOOR = SHOTS.outside.door;
   const hung = slides.filter(s => FRAMES[s.frame - 1]).sort((a, b) => a.frame - b.frame);
 
   let scene = null, busy = false, queued = null;
-  let index = Math.max(0, slides.findIndex(s => s.wall.id === "center"));
+  let index = Math.max(0, slides.findIndex(s => s.room.id === "living"));
 
-  /* ---------- the wall screen ---------- */
-
-  // The panel is laid out at a fixed design size, then warped onto the screen's four corners.
-  const S = SHOTS.living.screen;
-  const sx0 = (S[0][0] + S[3][0]) / 2, sx1 = (S[1][0] + S[2][0]) / 2;
-  const sy0 = (S[0][1] + S[1][1]) / 2, sy1 = (S[2][1] + S[3][1]) / 2;
-  const PW = 1200, PH = Math.round(PW / (((sx1 - sx0) * SHOTS.living.aspect) / (sy1 - sy0)));
-  screen.style.height = glow.style.height = PH + "px";
-
-  // Solve the 3x3 perspective map that sends the panel's corners to four points on the stage.
-  function homography(dst) {
+  // Solve the 3x3 perspective map that sends a panel's corners to four points on the stage.
+  function homography(PW, dst) {
     const src = [[0, 0], [PW, 0], [PW, PH], [0, PH]], A = [], b = [];
     for (let i = 0; i < 4; i++) {
       const [x, y] = src[i], [u, v] = dst[i];
@@ -68,17 +87,16 @@
     return h;
   }
 
-  // Put the panel on the screen. Called on resize now, and per video frame once the camera moves.
-  function placeScreen(points) {
-    const [a, b, c, d, e, f, g, h] = homography(points);
-    screen.style.transform = glow.style.transform = `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,1)`;
+  // Put a room's panel on its screen. Called on resize now, and per video frame once the camera moves.
+  function placeScreen(r, points) {
+    const [a, b, c, d, e, f, g, h] = homography(r.PW, points);
+    r.screen.style.transform = r.glow.style.transform = `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,1)`;
   }
 
   /* ---------- fitting each scene to the window ---------- */
 
   const geo = {};
-  let zoomed = false;
-  const mid = (a, b) => (a + b) / 2;
+  let zoomed = false, portrait = false;
   // the gallery's frames, taken together
   const gx0 = Math.min(...FRAMES.map(f => f[0])), gx1 = Math.max(...FRAMES.map(f => f[2]));
   const gy0 = Math.min(...FRAMES.map(f => f[1])), gy1 = Math.max(...FRAMES.map(f => f[3]));
@@ -94,7 +112,7 @@
 
   function layout() {
     const vw = room.clientWidth, vh = room.clientHeight;
-    const portrait = vw / vh < 1.1;
+    portrait = vw / vh < 1.1;
     const cover = sc => Math.max(vw, vh * SHOTS[sc].aspect);
     room.classList.toggle("is-portrait", portrait);
     let W, H, f;
@@ -123,18 +141,30 @@
       place("gallery", W, (vw - W) / 2, Math.min(0, Math.max(vh - H, vh * 0.47 - mid(gy0, gy1) * H)), f);
     }
 
-    // Living room. Wide: fill the window. Phones: the screen across the width, details on a sheet.
-    f = [mid(sx0, sx1), mid(sy0, sy1)];
-    if (portrait) {
-      W = (vw * 0.92) / (sx1 - sx0); H = W / SHOTS.living.aspect;
-      place("living", W, vw / 2 - W * f[0], 0, f, Math.max(0.62 * H, Math.min(0.78 * H, vh - 330)));
-    } else {
-      W = cover("living"); H = W / SHOTS.living.aspect;
-      place("living", W, (vw - W) / 2, (vh - H) / 2, f);
-    }
-    const g = geo.living;
-    placeScreen(S.map(([x, y]) => [x * g.W, y * g.H]));
-    Object.assign(g, { vw, vh, portrait, sw: (sx1 - sx0) * g.W, sh: (sy1 - sy0) * g.H });
+    // Rooms. Wide: fill the window with the part of the still the room opens on, screen in view.
+    // Phones: the screen across the width, details on a sheet below it.
+    ROOMS.forEach(r => {
+      const A = SHOTS[r.id].aspect, v = r.view;
+      let left, top, sheet;
+      f = [mid(r.x0, r.x1), mid(r.y0, r.y1)];
+      if (portrait) {
+        W = (vw * 0.92) / (r.x1 - r.x0); H = W / A;
+        const sTop = Math.max(64, Math.min(0.37 * vw, r.y0 * H)), sBottom = sTop + (r.y1 - r.y0) * H;
+        left = vw / 2 - W * f[0]; top = sTop - r.y0 * H;
+        sheet = Math.max(sBottom + 0.05 * vw, Math.min(sBottom + 0.28 * vw, vh - 330));
+      } else {
+        W = Math.max(vw / (v[2] - v[0]), (vh * A) / (v[3] - v[1])); H = W / A;
+        left = vw / 2 - W * mid(v[0], v[2]); top = vh / 2 - H * mid(v[1], v[3]);
+        // keep the screen clear of the window's edges, the name at the top and the dock at the bottom
+        left = Math.max(Math.min(left, vw - 24 - r.x1 * W), 24 - r.x0 * W);
+        top = Math.max(Math.min(top, vh - 104 - r.y1 * H), 84 - r.y0 * H);
+        left = Math.min(0, Math.max(vw - W, left)); top = Math.min(0, Math.max(vh - H, top));
+      }
+      place(r.id, W, left, top, f, sheet);
+      const g = geo[r.id];
+      placeScreen(r, r.S.map(([x, y]) => [x * g.W, y * g.H]));
+      Object.assign(g, { vw, vh, sw: (r.x1 - r.x0) * g.W, sh: (r.y1 - r.y0) * g.H });
+    });
 
     sceneVars();
     moveCamera();
@@ -151,7 +181,7 @@
 
   // "Step closer": push the camera in until the screen nearly fills the window.
   function moveCamera() {
-    const g = geo.living, on = zoomed && scene === "living" && !g.portrait;
+    const g = geo[scene], on = zoomed && !!R[scene] && !portrait;
     room.classList.toggle("is-close", on);
     if (busy) return;
     if (!on) { camera.style.transform = ""; return; }
@@ -166,7 +196,7 @@
     const z = $("#zoom");
     z.textContent = on ? "Step back" : "Step closer";
     z.setAttribute("aria-pressed", on);
-    screen.setAttribute("aria-label", on ? "Step back from the wall screen" : "Step closer to the wall screen");
+    ROOMS.forEach(r => r.screen.setAttribute("aria-label", on ? "Step back from the screen" : "Step closer to the screen"));
     moveCamera();
   }
 
@@ -177,19 +207,25 @@
     return h < 5.75 || h >= 20.5 ? "night" : h < 8 || h >= 17.5 ? "dusk" : "day";
   }
 
-  const shots = { outside: {}, gallery: {}, living: {} };
-  const WIDE = { outside: 170, gallery: 190, living: 270 };   // how wide each still runs on an upright phone, in vw
+  const shots = {};
+  SCENES.forEach(sc => (shots[sc] = {}));
+  // how wide a still runs: on an upright phone, and in a wide window
+  function sizesFor(sc) {
+    const r = R[sc], v = r ? r.view : [0, 0, 1, 1];
+    const tall = r ? Math.round(92 / (r.x1 - r.x0)) : sc === "outside" ? 170 : 190;
+    return `(max-aspect-ratio: 11/10) ${tall}vw, max(${Math.round(100 / (v[2] - v[0]))}vw, ${Math.round(178 / (v[3] - v[1]))}vh)`;
+  }
   let lightMode = "auto", light = root.dataset.light || lightAt(new Date()), layer = 1;
 
   function loadShot(sc, state) {
     if (shots[sc][state]) return shots[sc][state].ready;
-    const base = `assets/rooms/${sc}/${state}`;
-    const sizes = `(max-aspect-ratio: 11/10) ${WIDE[sc]}vw, max(100vw, 178vh)`;
+    const base = `assets/rooms/${sc}/${state}`, sizes = sizesFor(sc);
+    const set = ext => (SHOTS[sc].widths || [1280, 1920]).map(w => `${base}-${w}.${ext} ${w}w`).join(", ");
     const pic = document.createElement("picture");
     pic.className = "shot";
     pic.innerHTML =
-      `<source type="image/avif" srcset="${base}-1280.avif 1280w, ${base}-1920.avif 1920w" sizes="${sizes}">` +
-      `<img src="${base}-1920.webp" srcset="${base}-1280.webp 1280w, ${base}-1920.webp 1920w" sizes="${sizes}" alt="" decoding="async">`;
+      `<source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">` +
+      `<img src="${base}-1920.webp" srcset="${set("webp")}" sizes="${sizes}" alt="" decoding="async">`;
     const img = pic.lastChild;
     const ready = new Promise(res => {
       const done = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(res);
@@ -252,18 +288,20 @@
 
   // the instant part of a scene change
   function enter(to) {
+    const inRoom = !!R[to];
     scene = to;
-    root.dataset.scene = to;
+    root.dataset.scene = inRoom ? "room" : to;
     SCENES.forEach(s => { stages[s].classList.toggle("live", s === to); stages[s].inert = s !== to; });
     $("#hero").inert = to !== "outside";
     $("#hud").inert = to === "outside";
-    $("#back-label").textContent = to === "living" ? "Gallery" : "Outside";
-    $("#back").setAttribute("aria-label", to === "living" ? "Back to the gallery wall" : "Back outside");
+    $("#back-label").textContent = inRoom ? "Gallery" : "Outside";
+    $("#back").setAttribute("aria-label", inRoom ? "Back to the gallery wall" : "Back outside");
+    $$("#walls button").forEach(b => b.setAttribute("aria-pressed", b.dataset.room === to));
     if (to === "gallery") {
       caption.innerHTML = `<div class="c-text">${galleryText()}</div>${galleryList()}`;
       const fr = $("#frames");           // the prints develop one after another
       fr.classList.remove("deal"); void fr.offsetWidth; fr.classList.add("deal");
-    } else if (to === "living") {
+    } else if (inRoom) {
       caption.innerHTML = captionHTML(slides[index]);
     }
     caption.scrollTop = 0;
@@ -274,13 +312,14 @@
 
   // Go to a scene. Going deeper, the camera pushes toward `focus` (the door, a frame) while the
   // view washes to the next wall's colour, and the next scene settles in from slightly close.
+  // Going back, or across to another room, the view just washes over.
   function go(to, { slide, focus, instant } = {}) {
-    if (to === scene) { if (to === "living" && slide != null && slide !== index) show(slide); return; }
+    if (to === scene) { if (R[to] && slide != null && slide !== index) show(slide); return; }
     if (busy) { queued = [to, { slide, instant }]; return; }
     busy = true;
-    const from = scene, deeper = SCENES.indexOf(to) > SCENES.indexOf(from);
+    const from = scene, deeper = depth(to) > depth(from), across = !!(R[from] && R[to]);
     const ready = lightStage(to);
-    if (to === "living") show(slide != null ? slide : index, true);
+    if (R[to]) show(slide != null ? slide : slides.findIndex(s => s.room === R[to]) + R[to].cur, true);
     const done = () => {
       busy = false;
       if (queued) { const q = queued; queued = null; go(...q); }
@@ -296,7 +335,7 @@
     camera.style.transform = z === 1 ? "" : `translate(${x * (1 - z)}px,${y * (1 - z)}px) scale(${z})`;
     Promise.all([ready, wait(deeper ? 900 : 420)]).then(() => {
       enter(to);
-      const n = geo[to], z2 = deeper ? 1.14 : 1;
+      const n = geo[to], z2 = deeper ? 1.14 : across ? 1.05 : 1;
       camera.style.transition = "none";
       camera.style.transform = z2 === 1 ? "" : `translate(${n.fx * (1 - z2)}px,${n.fy * (1 - z2)}px) scale(${z2})`;
       void camera.offsetWidth;
@@ -307,10 +346,10 @@
     });
   }
 
-  // "outside", "gallery", "living", or a project's id
+  // "outside", "gallery", a room's id, or a project's id (which opens the room it lives in)
   function open(target, opts) {
     const i = slides.findIndex(s => s.id === target);
-    if (i >= 0) go("living", { ...opts, slide: i });
+    if (i >= 0) go(slides[i].room.id, { ...opts, slide: i });
     else go(SCENES.includes(target) ? target : "outside", opts);
   }
   function nav(target, opts) {
@@ -346,17 +385,17 @@
     const [x0, y0, x1, y1] = FRAMES[s.frame - 1], pct = v => (v * 100).toFixed(3) + "%";
     return `<button type="button" class="print ink-${s.ink === "light" ? "light" : "dark"}" data-to="${esc(s.id)}"
         style="left:${pct(x0 - PAD)};top:${pct(y0 - PAD * A)};width:${pct(x1 - x0 + 2 * PAD)};height:${pct(y1 - y0 + 2 * PAD * A)};--print:${esc(s.print || s.accent)};--i:${n}"
-        aria-label="${esc(s.title || s.name)}, in the ${esc(s.room.toLowerCase())}">
-        <span class="f-in"><small>${esc(s.room)}</small><b>${esc(s.title || s.name)}</b></span></button>`;
+        aria-label="${esc(s.title || s.name)}, in the ${esc(s.room.label.toLowerCase())}">
+        <span class="f-in"><small>${esc(s.room.label)}</small><b>${esc(s.title || s.name)}</b></span></button>`;
   }).join("");
 
   const galleryText = s => s
-    ? `<p class="c-wall">${esc(s.room)}</p><h2>${esc(s.title || s.name)}</h2><p class="c-line">${esc(s.line)}</p>`
+    ? `<p class="c-wall">${esc(s.room.label)}</p><h2>${esc(s.title || s.name)}</h2><p class="c-line">${esc(s.line)}</p>`
     : `<p class="c-wall">Just inside the door</p><h2>${esc(SITE.gallery.name)}</h2><p class="c-line">${esc(SITE.gallery.line)}</p>`;
   // on phones the frames are small, so the same projects are listed on the sheet
   const galleryList = () => `<ul class="c-list">${hung.map(s =>
     `<li><button type="button" data-to="${esc(s.id)}"><i style="background:${esc(s.print || s.accent)}"></i>
-      <span><b>${esc(s.title || s.name)}</b><small>${esc(s.room)}</small></span>
+      <span><b>${esc(s.title || s.name)}</b><small>${esc(s.room.label)}</small></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></li>`).join("")}</ul>`;
 
   const byId = id => slides.find(s => s.id === id);
@@ -368,7 +407,12 @@
   // pointing at a frame tells you what it is before you walk in
   const preview = id => { const t = $(".c-text", caption); if (t && scene === "gallery") t.innerHTML = galleryText(id && byId(id)); };
   if (canHover) {
-    $("#frames").addEventListener("pointerover", e => { const b = e.target.closest(".print"); if (b) preview(b.dataset.to); });
+    $("#frames").addEventListener("pointerover", e => {
+      const b = e.target.closest(".print");
+      if (!b) return;
+      preview(b.dataset.to);
+      if (!saveData) loadShot(byId(b.dataset.to).room.id, light);   // start fetching the room you are pointing at
+    });
     $("#frames").addEventListener("pointerleave", () => preview(null));
   }
   $("#frames").addEventListener("focusin", e => { const b = e.target.closest(".print"); if (b) preview(b.dataset.to); });
@@ -377,10 +421,9 @@
     const b = e.target.closest("button[data-to]");
     if (b) nav(b.dataset.to, { focus: centre(frameOf(b.dataset.to) || b) });
   });
-  $("#into").addEventListener("click", () => nav("living", { focus: [geo.gallery.fx, geo.gallery.fy] }));
-  $("#back").addEventListener("click", () => nav(scene === "living" ? "gallery" : "outside"));
+  $("#back").addEventListener("click", () => nav(R[scene] ? "gallery" : "outside"));
 
-  /* ---------- living room: what's on the screen ---------- */
+  /* ---------- the rooms: what's on each screen ---------- */
 
   const initials = SITE.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2);
   const ART = {
@@ -417,70 +460,79 @@
   }
 
   function captionHTML(s) {
-    const count = s.wall.items.length > 1 ? ` · ${s.n + 1} of ${s.wall.items.length}` : "";
+    const count = s.room.items.length > 1 ? ` · ${s.n + 1} of ${s.room.items.length}` : "";
     const link = s.link && s.link.href
       ? `<a class="c-link" href="${esc(s.link.href)}" target="_blank" rel="noopener">${esc(s.link.label)} <span aria-hidden="true">↗</span></a>` : "";
-    return `<div class="c-text"><p class="c-wall">${esc(s.wall.label)}${count}</p>
+    return `<div class="c-text"><p class="c-wall">${esc(s.room.label)}${count}</p>
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
       <p class="c-body">${esc(s.body)}</p>${link}</div>`;
   }
 
+  // Show a project on its room's screen. (Getting to another room is go()'s job.)
   let swapTimer = 0;
   function show(i, instant) {
     index = (i + slides.length) % slides.length;
-    const s = slides[index];
-    $$("#walls button").forEach(b => b.setAttribute("aria-pressed", b.dataset.wall === s.wall.id));
+    const s = slides[index], r = s.room;
+    r.cur = s.n;
     const paint = () => {
-      screen.style.setProperty("--accent", s.accent);
-      glow.style.setProperty("--accent", s.accent);
-      panel.innerHTML = panelHTML(s);
-      if (scene === "living") { caption.innerHTML = captionHTML(s); caption.scrollTop = 0; }
+      r.screen.style.setProperty("--accent", s.accent);
+      r.glow.style.setProperty("--accent", s.accent);
+      r.panel.innerHTML = panelHTML(s);
+      if (scene === r.id) { caption.innerHTML = captionHTML(s); caption.scrollTop = 0; }
       room.classList.remove("is-cutting");
     };
-    if (scene === "living") try { history.replaceState(null, "", "#" + s.id); } catch (e) { /* sandboxed preview */ }
+    if (scene === r.id) try { history.replaceState(null, "", "#" + s.id); } catch (e) { /* sandboxed preview */ }
     clearTimeout(swapTimer);
     if (instant || reduced) return paint();
     // the screen goes dark for a beat, then the new page builds in
     room.classList.add("is-cutting");
     swapTimer = setTimeout(paint, 260);
   }
+  // the next or previous project: on this screen if it lives in this room, otherwise a walk to its room
+  function step(dir) {
+    const i = (index + dir + slides.length) % slides.length;
+    slides[i].room.id === scene ? show(i) : nav(slides[i].id);
+  }
 
-  $("#walls").innerHTML = WALLS.map(w => `<button type="button" data-wall="${w.id}" aria-pressed="false">${esc(w.label)}</button>`).join("");
+  $("#walls").innerHTML = ROOMS.map(r =>
+    `<button type="button" data-room="${r.id}" aria-pressed="false"><span class="long">${esc(r.label)}</span><span class="short">${esc(r.short || r.label)}</span></button>`).join("");
   $("#walls").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    // a new wall opens on its first project; tapping the wall you're on flips to its next one
-    const cur = slides[index], first = slides.findIndex(s => s.wall.id === b.dataset.wall);
-    show(cur.wall.id === b.dataset.wall ? first + ((cur.n + 1) % cur.wall.items.length) : first);
+    // another room: walk there. The room you're in: flip to its next project.
+    if (b.dataset.room !== scene) nav(b.dataset.room, scene === "gallery" ? { focus: [geo.gallery.fx, geo.gallery.fy] } : {});
+    else { const cur = slides[index]; show(index - cur.n + ((cur.n + 1) % cur.room.items.length)); }
   });
-  $("#prev").addEventListener("click", () => show(index - 1));
-  $("#next").addEventListener("click", () => show(index + 1));
+  $("#prev").addEventListener("click", () => step(-1));
+  $("#next").addEventListener("click", () => step(1));
   $("#zoom").addEventListener("click", () => setZoom(!zoomed));
-  screen.addEventListener("click", () => setZoom(!zoomed));
-  screen.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setZoom(!zoomed); } });
+  ROOMS.forEach(r => {
+    r.screen.addEventListener("click", () => setZoom(!zoomed));
+    r.screen.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setZoom(!zoomed); } });
+  });
 
   addEventListener("keydown", e => {
-    if (scene !== "living" || busy || (e.target.closest && e.target.closest("a"))) return;
-    if (e.key === "ArrowLeft") show(index - 1);
-    else if (e.key === "ArrowRight") show(index + 1);
+    if (!R[scene] || busy || (e.target.closest && e.target.closest("a"))) return;
+    if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
     else if (e.key === "Escape" && zoomed) setZoom(false);
   });
 
   // swipe left or right to flip, on touch screens
   let down = null;
-  room.addEventListener("pointerdown", e => { down = scene === "living" && e.pointerType === "touch" && !e.target.closest(".hud, .top") ? [e.clientX, e.clientY] : null; });
+  room.addEventListener("pointerdown", e => { down = R[scene] && e.pointerType === "touch" && !e.target.closest(".hud, .top") ? [e.clientX, e.clientY] : null; });
   room.addEventListener("pointerup", e => {
     if (!down) return;
     const dx = e.clientX - down[0], dy = e.clientY - down[1];
-    if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
     down = null;
   });
 
   // the little live ETA on the VisionLive screen
   let eta = 12;
   setInterval(() => {
-    const n = $("[data-eta]", panel);
+    const panel = slides[index].room.panel, n = $("[data-eta]", panel);
     if (!n) { eta = 12; return; }
     eta = eta <= 0 ? 12 : eta - 1;
     const arrived = eta === 0;
@@ -502,9 +554,9 @@
   tick();
   setInterval(tick, 30000);
 
-  // fetch what comes next quietly: the room past this one, then this scene's other lights
+  // fetch what comes next quietly: the gallery from outside, then this scene's other lights
   if (!saveData) addEventListener("load", () => {
-    setTimeout(() => { const next = SCENES[SCENES.indexOf(scene) + 1]; if (next) loadShot(next, light); }, 1800);
+    setTimeout(() => { if (scene === "outside") loadShot("gallery", light); }, 1800);
     setTimeout(() => SHOTS[scene].states.forEach(s => loadShot(scene, s)), 4500);
   });
 })();

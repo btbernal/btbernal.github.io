@@ -1,4 +1,4 @@
-/* Written by tools/build_assets.py. Positions are fractions of the image. screen: TL, TR, BR, BL. frames and door: x0, y0, x1, y1. */
+/* Written by tools/build_assets.py. Positions are fractions of the image. screen: TL, TR, BR, BL. frames, door and view: x0, y0, x1, y1. cut: an outline. */
 window.ROOM_SHOTS = {
   "outside": {
     "aspect": 1.78997,
@@ -141,6 +141,121 @@ window.ROOM_SHOTS = {
         0.58072,
         0.71848,
         0.67085
+      ]
+    ]
+  },
+  "kitchen": {
+    "aspect": 1.80423,
+    "states": [
+      "day",
+      "dusk",
+      "night"
+    ],
+    "wall": {
+      "day": "#cfbbb4",
+      "dusk": "#bf9d8d",
+      "night": "#946e5a"
+    },
+    "widths": [
+      1280,
+      1920,
+      2880
+    ],
+    "view": [
+      0.4193,
+      0.09873,
+      1,
+      0.70825
+    ],
+    "screen": [
+      [
+        0.75696,
+        0.23644
+      ],
+      [
+        0.96701,
+        0.23644
+      ],
+      [
+        0.96701,
+        0.45205
+      ],
+      [
+        0.75696,
+        0.45205
+      ]
+    ],
+    "cut": [
+      [
+        0.7544,
+        0.23016
+      ],
+      [
+        0.76338,
+        0.23016
+      ],
+      [
+        0.76466,
+        0.24339
+      ],
+      [
+        0.76613,
+        0.25331
+      ],
+      [
+        0.76723,
+        0.26323
+      ],
+      [
+        0.76796,
+        0.2715
+      ],
+      [
+        0.76705,
+        0.2758
+      ],
+      [
+        0.76448,
+        0.2791
+      ],
+      [
+        0.76026,
+        0.28175
+      ],
+      [
+        0.7544,
+        0.28373
+      ]
+    ]
+  },
+  "creative": {
+    "aspect": 1.80423,
+    "states": [
+      "day",
+      "dusk",
+      "night"
+    ],
+    "wall": {
+      "day": "#3a3431",
+      "dusk": "#332c28",
+      "night": "#231d1a"
+    },
+    "screen": [
+      [
+        0.29839,
+        0.14352
+      ],
+      [
+        0.70198,
+        0.14352
+      ],
+      [
+        0.70198,
+        0.50993
+      ],
+      [
+        0.29839,
+        0.50993
       ]
     ]
   }

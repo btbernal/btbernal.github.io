@@ -61,3 +61,46 @@ in the same place, and the same material colors. Only the lighting changes:"
 The day shot is the base (GPT Image 2.6 Sunburst). Dusk and night are Nano Banana Pro edits
 with the shared light wording above. Every frame holds a plain pale gray blank print, which
 is what the site finds and covers with a project's print.
+
+## Outside windows
+
+Asking the image model to tint the glass changed nothing, so the tint is done by
+`tools/build_assets.py` (`glass` in `tools/sources.json`): each pane is smoothed and toned
+bronze, and the steel bars are kept sharp. The rooms behind the glass read as a warm glow.
+
+## Kitchen (client sites)
+
+The day shot is the base (GPT Image 2.6 Sunburst, then redrawn at 4K by Nano Banana Pro with
+"Reproduce the reference image exactly, at higher resolution with crisp fine detail ... Change
+nothing."). The room opens on the right half of the render, so it needs the extra pixels.
+Dusk and night are 4K Nano Banana Pro edits of the same reference.
+
+> Photorealistic architectural interior render of a modern warm kitchen and small bakery space, straight-on view. A dark bronze range hood flanked by light rift-cut white oak cabinetry with black-framed glass display cabinets; to the right of the hood, built into the oak cabinetry, a large frameless flat screen, plain matte black, turned off. A marble waterfall island with a slate blue-gray base and five cream stools, two bronze dome pendants, sourdough and lemons on the island, a black-framed glass door on the left.
+
+**Dusk**
+
+> it is early dusk, a few minutes after sunset. Through the glass doors on the left the sky is a soft warm peach fading to pale lavender and the garden is a little darker. Inside, the fading daylight is soft, even and gently warm, with no direct sun and no sunlight patches on the floor. The two bronze pendant lights are on with a warm 2700K glow, and soft warm lights are on inside the glass cabinets and under the upper cabinets, so the marble backsplash is gently lit.
+
+**Night**
+
+> it is night, around 9pm. Through the glass doors on the left the garden is dark, deep blue, with a few small warm garden lights. Inside, the two bronze pendant lights are on and cast warm 2700K pools of light on the marble island, soft warm lights glow inside the glass cabinets and under the upper cabinets, the marble backsplash is gently lit, and the rest of the kitchen falls into soft warm shadow.
+
+## Creative room (music lounge)
+
+Every other room has its windows on the left, so this one has them on the right. The day shot
+is a Nano Banana Pro edit of the first music lounge render (GPT Image 2.6 Sunburst: deep
+charcoal wall, large frameless screen, shelving niches with warm LED strips and vinyl, three
+electric guitars, low console with turntable, amber cove, olive velvet sectional from behind,
+rust swivel chair). Dusk and night are edits of that day shot.
+
+**Day** (the change that added the windows)
+
+> One architectural change: the right side wall of the room, at the right edge of the image, is now a tall wall of floor-to-ceiling windows with thin black steel frames and slim mullions, seen at a steep angle receding toward the back wall, replacing the shelving niche that was on the right. Through the glass, live oak trees and a green lawn in soft late-morning daylight. It is daytime: soft natural daylight comes in from those windows on the right and gently lights the charcoal wall, the guitars, the rust chair and the floor. The amber cove and shelf lights stay on, low.
+
+**Dusk**
+
+> it is dusk, a few minutes after sunset. Through the windows on the right the sky behind the oak trees is warm peach and soft pink fading to lavender, and the lawn is in soft shadow. No sun patches on the floor. Inside, the amber ceiling cove and the shelf lights glow a little stronger, the candle is lit, and the room is slightly dimmer than daytime, warm and moody.
+
+**Night**
+
+> it is night, around 9pm. Through the windows on the right it is dark, a deep blue night with the oak trees as faint silhouettes and one or two small warm garden lights. Inside, the room is lit only by the amber ceiling cove, the warm shelf lights and the candle, so it is darker, cozy and moody, with the charcoal wall falling into soft shadow.

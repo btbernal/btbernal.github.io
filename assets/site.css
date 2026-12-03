@@ -1,4 +1,4 @@
-/* Brian's house: the outside (the landing), the gallery wall just inside, and the living room. */
+/* Brian's house: the outside (the landing), the gallery wall just inside, and the rooms. */
 
 @font-face {
   font-family: "Jost";
@@ -123,22 +123,26 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .frames.deal .print { animation: develop 1s var(--ease) both; animation-delay: calc(var(--i) * 90ms + 520ms); }
 @keyframes develop { from { opacity: 0; filter: saturate(0) brightness(1.25); } }
 
-/* ---------- living room: the wall screen ---------- */
+/* ---------- the rooms: the screen in each ---------- */
 
+/* room.js gives every screen its own width, and warps it onto the screen in the picture */
 .screen {
   --accent: #9db4d0;
   position: absolute; left: 0; top: 0; z-index: 50;
-  width: 1200px; transform-origin: 0 0;
+  transform-origin: 0 0;
   background: #0b0b0c; overflow: hidden; cursor: zoom-in;
 }
 /* the screen's own light on the wall around it, stronger as the room gets darker */
 .glow {
   --accent: #9db4d0;
   position: absolute; left: 0; top: 0; z-index: 49;
-  width: 1200px; transform-origin: 0 0; pointer-events: none;
+  transform-origin: 0 0; pointer-events: none;
   opacity: calc(var(--glow) * .34); mix-blend-mode: screen;
   transition: opacity 2.4s ease;
 }
+/* the creative room is dark at any hour, so its screen always lights the wall and daylight never washes it */
+.stage[data-stage="creative"] { --glow: 1; --wash: 0; }
+:root[data-light="day"] .stage[data-stage="creative"] { --glow: .7; }
 .glow::before {
   content: ""; position: absolute; inset: -55% -32%;
   background: radial-gradient(closest-side, var(--accent), transparent);
@@ -364,15 +368,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .dock .arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dock .arrow:active { transform: scale(.94); }
 .dock .zoom { margin-left: 6px; color: var(--fg); border: 1px solid var(--line); }
-.dock :is(.back, .into) { display: inline-flex; align-items: center; gap: 4px; color: var(--fg); }
-.dock :is(.back, .into) svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
-.dock .back { padding-left: 10px; margin-right: 4px; }
+.dock .back { display: inline-flex; align-items: center; gap: 4px; color: var(--fg); padding-left: 10px; margin-right: 4px; }
+.dock .back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
 .dock .back:hover svg { transform: translateX(-3px); }
-.dock .into { padding-right: 12px; background: var(--pick); color: var(--pick-fg); }
-.dock .into:hover { color: var(--pick-fg); }
-.dock .into:hover svg { transform: translateX(3px); }
-/* the gallery needs no arrows; the living room needs no door to itself */
-:root[data-scene="gallery"] .dock :is(.arrow, .walls, .zoom), :root[data-scene="living"] .dock .into { display: none; }
+.walls .short { display: none; }
+/* on the gallery wall the dock is just the doors to the rooms */
+:root[data-scene="gallery"] .dock :is(.arrow, .zoom) { display: none; }
 
 /* narrower landscape windows: caption left, dock right */
 @media (max-width: 1040px) {
@@ -419,7 +420,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: color-mix(in srgb, var(--fg) 6%, transparent);
 }
 .is-portrait .c-wall { padding-right: 110px; }
-.is-portrait .dock .into { flex: 1; justify-content: center; height: 48px; font-size: 16px; }
+.is-portrait .walls .long { display: none; }
+.is-portrait .walls .short { display: inline; }
+:root[data-scene="gallery"] .is-portrait .walls { flex: 1; }
+:root[data-scene="gallery"] .is-portrait .walls button { flex: 1; }
 
 /* the gallery on a phone: frames across the top, the same projects listed on the sheet */
 .is-portrait .c-list { display: block; }
