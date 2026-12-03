@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brian Bernal · A space where I'm building</title>
+<meta name="description" content="Brian Bernal's house of projects. Step into the living room and flip through what he is building: VisionLive, music, Noisefloor and sites for small businesses.">
+<meta property="og:title" content="Brian Bernal · A space where I'm building">
+<meta property="og:description" content="A house of projects. Step into the living room and flip through what I'm building.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://btbernal.github.io/portfolio-site/assets/rooms/living/day-1920.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9e4da">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  /* Pick the light before first paint, from the visitor's own clock. */
+  (function () {
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    var light = h < 5.75 || h >= 20.5 ? "night" : h < 8 || h >= 17.5 ? "dusk" : "day";
+    document.documentElement.dataset.light = light;
+    var l = document.createElement("link");
+    l.rel = "preload"; l.as = "image"; l.type = "image/avif";
+    l.imageSrcset = "assets/rooms/living/" + light + "-1280.avif 1280w, assets/rooms/living/" + light + "-1920.avif 1920w";
+    l.imageSizes = "(max-aspect-ratio: 11/10) 270vw, max(100vw, 178vh)";
+    document.head.appendChild(l);
+  })();
+</script>
+</head>
+<body>
+<main class="room" id="room">
+  <div class="camera" id="camera">
+    <div class="drift">
+      <div class="stage" id="stage">
+        <div class="glow" id="glow"></div>
+        <div class="screen" id="screen" role="button" tabindex="0" aria-label="Step closer to the wall screen">
+          <article class="panel" id="panel" aria-live="polite"></article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="brand surface">
+      <h1 id="site-name">Brian Bernal</h1>
+      <p><span id="site-tag">A space where I'm building</span></p>
+    </div>
+    <div class="lights surface" role="group" aria-label="Room light">
+      <button type="button" data-light="auto" aria-pressed="true"><span class="now-label">Now</span> <span id="clock"></span></button>
+      <button type="button" data-light="day" aria-pressed="false">Day</button>
+      <button type="button" data-light="dusk" aria-pressed="false">Dusk</button>
+      <button type="button" data-light="night" aria-pressed="false">Night</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <section class="caption surface" id="caption" aria-label="On the screen now"></section>
+    <nav class="dock surface" aria-label="Walls and projects">
+      <button type="button" class="arrow" id="prev" aria-label="Previous project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <div class="walls" id="walls"></div>
+      <button type="button" class="arrow" id="next" aria-label="Next project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+      </button>
+      <button type="button" class="zoom" id="zoom" aria-pressed="false">Step closer</button>
+    </nav>
+  </div>
+</main>
+<noscript><p style="padding:24px;font-family:sans-serif">This site is a room you walk through, and it needs JavaScript turned on.</p></noscript>
+<script src="assets/rooms.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/room.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "living": {
+    "base": "day",
+    "shots": {
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/gpt-image-2-6-sunburst-1_1796328246938_11f5ab00.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796335054193_676813aa_1796335054580_bf53f3f9.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796334587185_23f88109_1796334587531_9335cac3.png"
+    }
+  }
+}
