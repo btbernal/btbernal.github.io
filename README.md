@@ -1,8 +1,9 @@
 # portfolio-site
 
-Brian's portfolio: a house you walk through. Each room is a rendered still with a real,
-live web panel mapped onto the screen on its wall. The light in the room follows the
-visitor's own clock (day, dusk, night).
+Brian's portfolio: a house you walk through. You land outside the house, step through the
+front door to a gallery wall with one frame per project, and each frame takes you to the
+room that project lives in. Every scene is a rendered still with real, live web content laid
+over it, and the light follows the visitor's own clock (day, dusk, night).
 
 Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub Pages.
 
@@ -10,20 +11,32 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The page: the living room. |
-| `assets/content.js` | **All the words.** Your name, the three walls, and each project. Edit this to change what the screen shows. |
-| `assets/room.js` | Fits the room to the window, maps the panel onto the screen, runs the lighting and the project switching. |
-| `assets/site.css` | All styling, including the panels on the screen. |
-| `assets/rooms.js` | Written by the build script: where the screen sits in each room render. |
-| `assets/rooms/living/` | The living room in day, dusk and night, as AVIF and WebP at two sizes. |
-| `tools/build_assets.py` | Downloads the renders, finds the screen, lines the lighting states up and writes the web images. |
+| `index.html` | The page: the outside of the house, the gallery wall and the living room. |
+| `assets/content.js` | **All the words.** Your name, the landing text, the three walls, each project, and which frame it hangs in. |
+| `assets/room.js` | Fits each scene to the window, walks between them, maps the panel onto the wall screen, runs the lighting. |
+| `assets/site.css` | All styling, including the prints on the gallery wall and the panels on the screen. |
+| `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
+| `assets/rooms/outside/`, `gallery/`, `living/` | Each scene in day, dusk and night, as AVIF and WebP at two sizes. |
+| `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up and writes the web images. |
 | `tools/sources.json` | Which OpenArt render is used for each room and light. |
 | `tools/room-bible.md` | The prompts used to make each render, so new shots match. |
 
 ## Changing the content
 
 Open `assets/content.js`. Each project has a name, a headline, one line, a few stats, a
-color and an optional link. Lines marked `TODO` are placeholders.
+color and an optional link, plus the frame it hangs in on the gallery wall. Lines marked
+`TODO` are placeholders.
+
+## Getting around
+
+| Address | Where it opens |
+| --- | --- |
+| `/` or `#outside` | Outside the house |
+| `#gallery` | The gallery wall |
+| `#living` | The living room |
+| `#clients`, `#visionlive`, `#music`, ... | The living room, with that project on the screen |
+
+Send a business owner the `#clients` address and they land straight on the client sites.
 
 ## Running it on your computer
 
@@ -39,7 +52,9 @@ Then open http://localhost:8000.
 2. Put its image address in `tools/sources.json`.
 3. Run `python3 tools/build_assets.py` (needs Pillow 11.3 or newer, and numpy).
 
-The script measures the screen for you, so the panel lands on it without hand-tuning.
+The script measures the screen and the gallery frames for you, so the panel and the prints
+land on them without hand-tuning. The front door is the one spot measured by hand (`door`
+in `tools/sources.json`).
 
 ## Light
 
@@ -54,9 +69,10 @@ Visitors can also pick a light by hand with the control at the top right.
 ## Roadmap
 
 - [x] M1: living room with a live screen, three walls of projects, day, dusk and night, desktop and phone
+- [x] Entry: the outside of the house as the landing, and the gallery wall just inside
 - [ ] M2: camera drift video with the panel riding the move, and a second angle
 - [ ] M3: asset pipeline for videos and portrait renders for phones
-- [ ] M4: kitchen (about me), creative room and the gallery hallway
+- [ ] M4: kitchen (sites for local businesses) and creative room (songs, Noisefloor, family hub)
 - [ ] M5: polish, sound, performance check on a phone
 
 The font is [Jost](https://fonts.google.com/specimen/Jost), under the SIL Open Font License.

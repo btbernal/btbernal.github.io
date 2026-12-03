@@ -32,3 +32,32 @@ design. No text, no logos, no people."
 **Night**
 
 > it is night, around 9pm. Through the windows the sky is deep dark blue and the trees are dark silhouettes, faintly lit from below by a few warm garden lights. Inside, the wall lights are on and cast warm 2700K light up and down the wall, a warm soft glow fills the seating area, gentle pools of warm light on the walls, sofas, rug and floor, soft shadows, no sunlight streaks on the floor. The room feels cozy, calm and premium.
+
+## Outside of the house (the landing)
+
+The dusk shot is the base here, because it is the one people remember. Day and night are
+Nano Banana Pro edits of it. The front door sits in the exact center, and the top two
+fifths are open sky for the headline.
+
+**Dusk** (GPT Image 2.6 Sunburst, 16:9, 2K, quality high)
+
+> Photorealistic architectural exterior photograph of a custom modern Texas Hill Country home at sunset, straight-on front elevation from the front yard, eye level, 35mm lens, perfectly level horizon, symmetrical composition with the front door exactly in the horizontal center of the image. The house sits in the lower 55 percent of the frame and the whole house is visible with space on both sides; the upper 45 percent is open sky. The house: one and a half stories, hand-cut white and cream Texas limestone walls, steep dark charcoal standing-seam metal roof with three clean gables, matte black trim, gutters and window frames. In the center a tall gabled entry with a wide pair of full-height black steel and glass front doors glowing warm from inside, under a simple black steel canopy. To the left of the entry a double-height great room with a tall wall of black-framed floor-to-ceiling windows, warm light and a hint of white walls and pale oak inside. To the right a lower wing with large black-framed windows glowing warm 2700K and a small covered porch with two chairs. Every window is lit from inside. A straight path of large pale limestone pavers runs from the bottom center of the image directly to the front doors, with low warm path lights. Native landscaping: clipped green lawn, agave, ornamental grasses, a few limestone boulders, low boxwood. Mature live oak trees frame the far left and far right edges, slightly dark. Sky: dramatic but soft Texas sunset, broad smooth clouds in peach, apricot and soft rose over a pale blue-gray, calm and uncluttered near the top, sun already below the horizon behind the house. Soft even dusk light on the stone with gentle warm bounce, rich detail in the stone and roof. Premium custom home builder photography, magazine quality, natural color, no HDR look, no lens flare. No people, no cars, no text, no signs, no logos, no watermark.
+
+Start the day and night edits with: "The exact same house as the reference image: identical
+camera position, lens and framing, identical architecture, limestone walls, metal roof,
+windows, doors, lanterns, planters, plants, boulders, trees, lawn and paver path, every edge
+in the same place, and the same material colors. Only the lighting changes:"
+
+**Day**
+
+> it is a clear late morning. The sky is a soft clear blue with a few thin high white clouds, calm and uncluttered near the top. Bright, soft natural daylight falls on the limestone with gentle shadows under the roof overhangs and canopy, and the lawn is fresh green. The interior lights are off, so the windows and glass front doors look naturally darker, with soft reflections of sky and trees and only a faint hint of the rooms inside. The wall lanterns and path lights are off.
+
+**Night**
+
+> it is night, around 9pm. The sky is a deep dark blue with a few faint stars and a slightly lighter blue glow low on the horizon, no moon, no clouds lit orange. Every window and the glass front doors glow warm 2700K from inside, exactly as in the reference. The wall lanterns and path lights are on and cast small warm pools of light on the stone and on the paver path. The limestone walls are softly lit by low warm landscape lights, the roof and the oak trees are dark silhouettes against the sky, and the lawn is dark.
+
+## Gallery wall
+
+The day shot is the base (GPT Image 2.6 Sunburst). Dusk and night are Nano Banana Pro edits
+with the shared light wording above. Every frame holds a plain pale gray blank print, which
+is what the site finds and covers with a project's print.

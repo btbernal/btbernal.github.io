@@ -1,4 +1,4 @@
-/* Brian's house. One room for now: the living room. */
+/* Brian's house: the outside (the landing), the gallery wall just inside, and the living room. */
 
 @font-face {
   font-family: "Jost";
@@ -25,11 +25,15 @@
   --pick-fg: var(--paper);
   --wash: .05;   /* daylight washing over the screen */
   --glow: 0;     /* the screen lighting the wall around it */
+  --shade: 0;    /* how much the evening dims the prints on the gallery wall */
+  --door: 0;     /* how much the front door glows when nobody is pointing at it */
 }
 :root[data-light="dusk"] {
   --wall: #8f8a86;
   --wash: .025;
   --glow: .3;
+  --shade: .1;
+  --door: .4;
 }
 :root[data-light="night"] {
   --wall: #2a2520;
@@ -42,6 +46,8 @@
   --pick-fg: #1c1a17;
   --wash: 0;
   --glow: 1;
+  --shade: .24;
+  --door: .55;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -65,13 +71,59 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-close .drift { animation-play-state: paused; }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.035); } }
 
-.stage { position: absolute; opacity: 0; transition: opacity .7s ease; }
-.is-ready .stage { opacity: 1; }
+/* one stage per scene; only the one you are standing in shows */
+.stage { position: absolute; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
+.stage.live.lit { opacity: 1; visibility: visible; transition: opacity .7s ease; }
+.is-walking .stage { transition: none; }
+.shots { position: absolute; inset: 0; isolation: isolate; }
 .shot { position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease; }
 .shot.on { opacity: 1; }
 .shot img { display: block; width: 100%; height: 100%; }
 
-/* ---------- the wall screen ---------- */
+/* walking between scenes: the view washes to the next wall's colour while the camera pushes in */
+.veil { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+.is-walking .veil { opacity: 1; transition: opacity .46s ease .42s; }
+.is-walking.is-back .veil { transition: opacity .38s ease; }
+.hud, .hero { transition: opacity .5s ease .3s; }
+.is-walking .hud, .is-walking .hero { opacity: 0; transition: opacity .22s ease; }
+
+/* ---------- outside: the front door ---------- */
+
+.door { position: absolute; cursor: pointer; }
+.door::before {
+  content: ""; position: absolute; inset: -16% -34%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 216, 158, .6), rgba(255, 216, 158, 0));
+  mix-blend-mode: screen; opacity: var(--door); transition: opacity .5s ease;
+  animation: breathe 4.5s ease-in-out infinite alternate;
+}
+.door:hover::before, .door:focus-visible::before, .room:has(#enter:hover) .door::before, .room:has(#enter:focus-visible) .door::before { opacity: 1; }
+.door:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes breathe { from { transform: scale(.9); } to { transform: scale(1.08); } }
+
+/* ---------- gallery: a print in every frame ---------- */
+
+.frames { position: absolute; inset: 0; }
+.print {
+  position: absolute; container-type: size; overflow: hidden; cursor: pointer;
+  background: var(--print); color: #1c1a17; text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), inset 0 2px 7px rgba(0, 0, 0, .16);
+  transition: transform .35s var(--ease), filter .35s ease;
+}
+.print.ink-light { color: #f4f0e9; }
+/* evening dims the print; a soft sheen sits on top, as if behind glass */
+.print::before { content: ""; position: absolute; inset: 0; background: #1d1206; opacity: var(--shade); transition: opacity 2.4s ease; }
+.print::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .1)); }
+.f-in { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 7cqmin 8cqmin; }
+.f-in small { font-size: clamp(10px, 7.2cqw, 15px); line-height: 1.1; opacity: .8; }
+.f-in b { font-weight: 400; font-size: clamp(13px, 15cqw, 40px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+.print:hover, .print:focus-visible { transform: translateY(-2px) scale(1.018); filter: brightness(1.07) saturate(1.06); }
+.print:active { transform: scale(.99); }
+.print:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* arriving: the blank prints develop, one after another */
+.frames.deal .print { animation: develop 1s var(--ease) both; animation-delay: calc(var(--i) * 90ms + 520ms); }
+@keyframes develop { from { opacity: 0; filter: saturate(0) brightness(1.25); } }
+
+/* ---------- living room: the wall screen ---------- */
 
 .screen {
   --accent: #9db4d0;
@@ -188,6 +240,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .a-studs { height: 250px; margin-bottom: 20px; display: flex; justify-content: space-between; border: 3px dashed rgba(244, 240, 233, .34); border-radius: 8px; padding: 0 16%; }
 .a-studs i { width: 0; border-left: 3px dashed rgba(244, 240, 233, .34); }
 
+.hello { text-align: center; }
+.a-mono {
+  width: 250px; height: 250px; margin: 6px auto 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 104px; letter-spacing: -.04em; color: var(--accent);
+  border: 2px solid color-mix(in srgb, var(--accent) 46%, transparent);
+  background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%);
+}
+.hello.photo { padding: 0; overflow: hidden; }
+.hello.photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
 .browser { padding: 0; overflow: hidden; }
 .a-bar { display: flex; gap: 9px; padding: 18px 20px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
 .a-bar i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
@@ -218,9 +280,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   pointer-events: none;
 }
 .top > * { pointer-events: auto; }
-.brand { padding: 10px 16px 11px; border-radius: 16px; }
-.brand h1 { font-size: 17px; font-weight: 500; letter-spacing: -.005em; line-height: 1.2; }
-.brand p { font-size: 13px; color: var(--fg-soft); }
+.brand { display: block; padding: 10px 16px 11px; border-radius: 16px; text-decoration: none; }
+.brand strong { display: block; font-size: 17px; font-weight: 500; letter-spacing: -.005em; line-height: 1.2; }
+.brand span { display: block; font-size: 13px; color: var(--fg-soft); }
+/* outside, the headline already says it */
+:root[data-scene="outside"] .brand { padding: 11px 16px 12px; border-radius: 999px; }
+:root[data-scene="outside"] .brand span { display: none; }
 
 .lights { display: flex; padding: 4px; border-radius: 999px; }
 .lights button { position: relative; height: 36px; padding: 0 13px; border-radius: 999px; font-size: 13.5px; white-space: nowrap; color: var(--fg-soft); transition: background .2s, color .2s; }
@@ -228,6 +293,43 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .lights button[aria-pressed="true"] { background: var(--pick); color: var(--pick-fg); }
 .lights button::after { content: ""; position: absolute; inset: -6px 0; }  /* a taller tap target than the pill shows */
 #clock { font-variant-numeric: tabular-nums; }
+
+/* ---------- the landing: the words in the sky, the way in on the path ---------- */
+
+.hero { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+:root:not([data-scene="outside"]) .hero, :root[data-scene="outside"] .hud { display: none; }
+/* the copy sits in the sky, centred between the top bar and the roof */
+.hero-copy {
+  position: absolute; left: 0; right: 0; top: 68px; height: calc(var(--roof, 40vh) - 68px); min-height: 190px;
+  margin: 0 auto; width: min(1100px, 100% - 44px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+/* a little of the sky's own colour behind the words, so clouds never fight them */
+.hero-copy::before {
+  content: ""; position: absolute; inset: -8% -12%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--wall), transparent); opacity: .5;
+  transition: background 2.4s ease;
+}
+.hero-eyebrow { font-size: 17px; color: var(--fg); opacity: .8; }
+.hero h1 { margin-top: 8px; font-size: clamp(38px, min(5.7vw, 9.4vh), 90px); font-weight: 400; line-height: 1; letter-spacing: -.035em; text-wrap: balance; transition: color 2.4s ease; }
+.hero-line { margin-top: clamp(12px, 2vh, 20px); max-width: 33em; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.45; text-wrap: pretty; transition: color 2.4s ease; }
+.hero-actions { position: absolute; left: 0; right: 0; bottom: max(30px, 5vh, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px; }
+.hero-actions > * { pointer-events: auto; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 54px; padding: 0 24px 0 28px; border-radius: 999px;
+  font-size: 17px; font-weight: 500; white-space: nowrap;
+  background: var(--pick); color: var(--pick-fg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .24);
+  transition: transform .25s var(--ease), box-shadow .25s ease, background 2.4s ease, color 2.4s ease;
+}
+.btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
+.btn:hover svg { transform: translateX(4px); }
+.btn:active { transform: scale(.97); }
+.btn.quiet { padding: 0 24px; font-weight: 400; color: var(--fg); background: var(--surf); box-shadow: none; }
+.btn.quiet:hover { box-shadow: none; }
 
 .hud {
   position: absolute; z-index: 5;
@@ -242,6 +344,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .caption h2 { margin-top: 2px; font-size: 22px; font-weight: 500; letter-spacing: -.01em; line-height: 1.2; }
 .c-line { margin-top: 6px; color: var(--fg-soft); text-wrap: pretty; }
 .c-body { display: none; }
+.c-list { display: none; list-style: none; padding: 0; margin-top: 14px; }
+.c-list button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 8px 2px; text-align: left; border-top: 1px solid var(--line); }
+.c-list i { flex: none; width: 30px; height: 38px; margin: 0 5px; outline: 1px solid var(--line); outline-offset: 4px; }
+.c-list span { flex: 1; display: grid; min-width: 0; }
+.c-list b { font-size: 16px; font-weight: 500; line-height: 1.25; }
+.c-list small { font-size: 13.5px; color: var(--fg-soft); }
+.c-list svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.c-list button:active { background: color-mix(in srgb, var(--fg) 6%, transparent); }
 .c-link { display: inline-flex; gap: 6px; margin-top: 12px; padding: 8px 14px; border-radius: 999px; background: var(--pick); color: var(--pick-fg); text-decoration: none; font-size: 14px; }
 .is-close .caption { opacity: 0; transform: translateY(10px); pointer-events: none; }
 
@@ -254,6 +364,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .dock .arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dock .arrow:active { transform: scale(.94); }
 .dock .zoom { margin-left: 6px; color: var(--fg); border: 1px solid var(--line); }
+.dock :is(.back, .into) { display: inline-flex; align-items: center; gap: 4px; color: var(--fg); }
+.dock :is(.back, .into) svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
+.dock .back { padding-left: 10px; margin-right: 4px; }
+.dock .back:hover svg { transform: translateX(-3px); }
+.dock .into { padding-right: 12px; background: var(--pick); color: var(--pick-fg); }
+.dock .into:hover { color: var(--pick-fg); }
+.dock .into:hover svg { transform: translateX(3px); }
+/* the gallery needs no arrows; the living room needs no door to itself */
+:root[data-scene="gallery"] .dock :is(.arrow, .walls, .zoom), :root[data-scene="living"] .dock .into { display: none; }
 
 /* narrower landscape windows: caption left, dock right */
 @media (max-width: 1040px) {
@@ -262,7 +381,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 /* short landscape windows, like a phone on its side */
 @media (max-height: 520px) {
-  .brand p, .c-line { display: none; }
+  .brand span, .c-line, .hero-eyebrow, .hero-line { display: none; }
+  .hero-copy { top: 56px; min-height: 0; height: calc(var(--roof, 40vh) - 50px); }
+  .hero-actions { bottom: 14px; }
+  .btn { height: 46px; font-size: 16px; }
   .caption { padding: 10px 16px 12px; width: auto; }
   .caption h2 { font-size: 18px; }
   .dock button { height: 40px; padding: 0 12px; font-size: 14px; }
@@ -288,9 +410,41 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-portrait .dock { justify-content: space-between; background: color-mix(in srgb, var(--fg) 6%, transparent); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .is-portrait .dock button { padding: 0 12px; font-size: 14.5px; }
 .is-portrait .zoom { display: none; }
-.is-portrait .brand p { display: none; }
+.is-portrait .brand span { display: none; }
 .is-portrait .brand { padding: 9px 14px; border-radius: 999px; }
-.is-portrait .brand h1 { font-size: 15px; }
+.is-portrait .brand strong { font-size: 15px; }
+/* the way back sits at the top corner of the sheet, so the dock keeps its room */
+.is-portrait .dock .back {
+  position: absolute; top: 12px; right: 14px; height: 36px; margin: 0; padding: 0 13px 0 7px; font-size: 14px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.is-portrait .c-wall { padding-right: 110px; }
+.is-portrait .dock .into { flex: 1; justify-content: center; height: 48px; font-size: 16px; }
+
+/* the gallery on a phone: frames across the top, the same projects listed on the sheet */
+.is-portrait .c-list { display: block; }
+.is-portrait .stage[data-stage="gallery"] .shots { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
+@media (max-width: 600px) { .is-portrait .f-in { display: none; } }
+@media (max-height: 620px) {
+  :root[data-scene="gallery"] .is-portrait :is(.c-line, .c-wall) { display: none; }
+  :root[data-scene="gallery"] .is-portrait .c-list { margin-top: 8px; }
+  .is-portrait .c-list button { min-height: 52px; }
+}
+
+/* the landing on a phone: sky and words on top, the house, then the way in on a sheet */
+.is-portrait .stage[data-stage="outside"] .shots { -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+.is-portrait .hero h1 { font-size: clamp(32px, 10.4vw, 68px); }
+.is-portrait .hero-line { font-size: clamp(15.5px, 4.2vw, 20px); }
+.is-portrait .hero-actions {
+  bottom: 0; height: 148px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px;
+  padding: 20px 18px max(14px, env(safe-area-inset-bottom));
+  background: var(--surf-solid); border-radius: 22px 22px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .2);
+  pointer-events: auto; transition: background 2.4s ease;
+}
+.is-portrait .btn { height: 52px; width: min(100%, 520px); align-self: center; box-shadow: none; }
+.is-portrait .btn:hover { transform: none; }
+.is-portrait .btn.quiet { height: 46px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-height: 620px) { .is-portrait .hero-eyebrow { display: none; } .is-portrait .hero-line { font-size: 15px; line-height: 1.38; } }
 .is-portrait .lights button { height: 34px; padding: 0 10px; font-size: 13px; }
 .is-portrait .now-label { display: none; }
 @media (max-width: 400px) {
@@ -301,7 +455,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 360px) {
   .is-portrait .top { left: 10px; right: 10px; gap: 8px; }
   .is-portrait .brand { padding: 9px 11px; }
-  .is-portrait .brand h1 { font-size: 13.5px; white-space: nowrap; }
+  .is-portrait .brand strong { font-size: 13.5px; white-space: nowrap; }
   .is-portrait .lights button { padding: 0 7px; font-size: 12.5px; }
   .is-portrait .hud { padding-left: 12px; padding-right: 12px; }
   .is-portrait .dock .arrow { display: none; }
@@ -312,7 +466,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- calmer for people who ask for less motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .drift, .rise, .board li, .board li::before, .a-noise i, .a-disc, .a-page > * { animation: none; }
-  .camera { transition: none; }
-  .shot, .stage, body, .surface, .glow { transition-duration: .3s; }
+  .drift, .rise, .board li, .board li::before, .a-noise i, .a-disc, .a-page > *, .door::before, .frames.deal .print { animation: none; }
+  .camera, .btn, .btn svg, .print { transition: none; }
+  .shot, .stage, body, .surface, .glow, .veil { transition-duration: .3s; }
 }

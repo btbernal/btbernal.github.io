@@ -1,7 +1,7 @@
 /*
   Everything you'd want to change lives in this file.
 
-  SITE   your name and the line under it.
+  SITE   your name, the words on the landing (outside the house) and on the gallery wall.
   WALLS  the three walls of the living room. Each wall holds one or more
          projects, and the wall screen shows one project at a time.
 
@@ -14,8 +14,15 @@
     stats     up to three [big, small] pairs
     accent    the project's color on the screen
     art       the small live piece on the right of the screen:
-              "eta", "board", "record", "frame" or "browser"
+              "eta", "board", "record", "frame", "browser" or "hello"
     link      { label, href }. Leave href "" to hide the button.
+
+  And for its print on the gallery wall:
+    frame     which frame it hangs in, 1 to 13 (left to right, top row first)
+    room      the room it belongs to, printed small at the top
+    title     the words on the print (defaults to name)
+    print     the print's color
+    ink       "dark" or "light" lettering on the print
 
   Lines marked TODO are placeholders for you to fill in.
 */
@@ -23,8 +30,21 @@
 window.SITE = {
   name: "Brian Bernal",
   tag: "A space where I'm building",
-  room: "Living room",
-  startWall: "center",
+
+  // the landing: the outside of the house
+  outside: {
+    eyebrow: "Come on in.",
+    headline: "A space where I'm building.",
+    line: "I'm Brian. I make websites for local businesses, and this house holds everything I'm working on. Every room is a project.",
+    enter: "Step inside",
+    shortcut: { label: "See the client sites", to: "clients" },   // "to" is a project id from below
+  },
+
+  // just inside the front door
+  gallery: {
+    name: "The gallery wall",
+    line: "Every frame is something I'm working on. Pick one to step into its room.",
+  },
 };
 
 window.WALLS = [
@@ -39,6 +59,7 @@ window.WALLS = [
         stats: [["Guitar", "written on"], ["Suno", "shaped in"], ["All", "genres"]],
         accent: "#D3A0A8", art: "record",
         link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
+        frame: 1, room: "Creative room", print: "#B47C85", ink: "dark",
       },
       {
         id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",
@@ -48,6 +69,17 @@ window.WALLS = [
         stats: [["Daily", "in use"], ["MCP", "connector"], ["Open", "source"]],
         accent: "#D9B27E", art: "board",
         link: { label: "Source on GitHub", href: "" },        // TODO: public repo URL
+        frame: 9, room: "Creative room", print: "#CDA76F", ink: "dark",
+      },
+      {
+        id: "familyhub", name: "Family hub", eyebrow: "For my family",
+        headline: ["A hub for", "my family."],
+        line: "A shared place for my family. More here once it has walls.",      // TODO: one line on what it is
+        body: "This one is early. I'll fill this in as it takes shape.",          // TODO: a few sentences
+        stats: [["Framing", "status"]],
+        accent: "#A9B89A", art: "frame",
+        link: { label: "", href: "" },
+        frame: 10, room: "Creative room", print: "#8A997A", ink: "dark",
       },
       {
         id: "game", name: "First game", eyebrow: "In the workshop",
@@ -57,12 +89,24 @@ window.WALLS = [
         stats: [["Framing", "status"], ["Web", "plays in"]],
         accent: "#BDBAB0", art: "frame",
         link: { label: "", href: "" },
+        frame: 12, room: "Creative room", print: "#57544F", ink: "light",
       },
     ],
   },
   {
-    id: "center", label: "My business",
+    id: "center", label: "About me",
     items: [
+      {
+        id: "brian", name: "Meet Brian", eyebrow: "About me",
+        headline: ["Hi, I'm Brian."],
+        line: "My career is in healthcare. This house is where the rest of me gets to build.",
+        body: "These days I place PICC lines at the bedside, and I'm starting my own business. I love music of every genre, I play guitar, and I'm writing my first songs. Building is where my creativity gets room to breathe.",
+        stats: [["Healthcare", "my career"], ["Guitar", "what I play"], ["Building", "what I love"]],
+        accent: "#D8CDBB", art: "hello",
+        photo: "",                                            // TODO: a photo of you, e.g. "assets/brian.jpg"
+        link: { label: "Follow on X", href: "" },             // TODO: x.com/yourhandle
+        frame: 5, room: "Living room", print: "#2B2927", ink: "light",
+      },
       {
         id: "visionlive", name: "VisionLive", eyebrow: "My business",
         headline: ["Know when the", "tech arrives."],
@@ -71,6 +115,7 @@ window.WALLS = [
         stats: [["Live", "ETA"], ["One", "shared record"], ["Building", "status"]],
         accent: "#9DB4D0", art: "eta",
         link: { label: "Visit VisionLive", href: "" },        // TODO: live site URL
+        frame: 2, room: "My business", print: "#566F8C", ink: "light",
       },
     ],
   },
@@ -85,6 +130,7 @@ window.WALLS = [
         stats: [["Local", "businesses"], ["Phone", "first"]],
         accent: "#DDA27C", art: "browser",
         link: { label: "", href: "" },                        // TODO: how to reach you (X handle or email)
+        frame: 8, room: "Kitchen", title: "Sites for local businesses", print: "#C4875F", ink: "dark",
       },
     ],
   },
