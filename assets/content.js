@@ -89,7 +89,7 @@ window.ROOMS = [
         body: "Built from years in the field doing procedures at the bedside. VisionLive gives mobile radiology crews and the facilities they serve one shared, live view of where a trip stands, so nobody is calling around asking when the tech will arrive.",
         stats: [["Live", "ETA"], ["One", "shared record"], ["Building", "status"]],
         accent: "#9DB4D0", art: "eta",
-        link: { label: "Visit VisionLive", href: "" },        // TODO: live site URL
+        link: { label: "Visit visionlive.app", href: "https://visionlive.app" },
         frame: 2, print: "#566F8C", ink: "light",
       },
     ],
