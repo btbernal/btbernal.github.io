@@ -21,17 +21,22 @@ const nfEnd = `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><defs><fi
     <circle cx="144" cy="74" r="9" fill="#f6f7f8"/>
   </g></svg>`;
 
-// VisionLive: a dark street map with a few live points, then the mark alone (its on-dark colours)
+// VisionLive: a dark street map with four vans' routes running in to one facility, then the mark alone.
+// The ground is #141917, the color the brand kit gives for the on-dark logo.
 let streets = '';
-for (let i = 0; i < 46; i++) {
-  const horiz = i % 2 === 0, a = (rnd() - .5) * 0.22, c = rnd() * (horiz ? 1080 : 1920);
-  const x1 = horiz ? -50 : c - 600 * a, y1 = horiz ? c - 900 * a : -50, x2 = horiz ? 1970 : c + 600 * a, y2 = horiz ? c + 900 * a : 1130;
-  streets += `<line x1="${x1.toFixed(0)}" y1="${y1.toFixed(0)}" x2="${x2.toFixed(0)}" y2="${y2.toFixed(0)}" stroke="#9fb8b3" stroke-width="${(1 + rnd() * 2.4).toFixed(1)}" opacity="${(0.07 + rnd() * 0.12).toFixed(2)}"/>`;
+for (let i = -6; i <= 26; i++) {
+  const main = i % 5 === 0, w = main ? 3 : 1.4, o = main ? 0.2 : 0.09, c = i * 110;
+  streets += `<line x1="${c}" y1="-700" x2="${c}" y2="1800" stroke="#a9c2bd" stroke-width="${w}" opacity="${o}"/>`;
+  streets += `<line x1="-700" y1="${c - 440}" x2="2700" y2="${c - 440}" stroke="#a9c2bd" stroke-width="${w}" opacity="${o}"/>`;
 }
-let pts = '';
-for (const [x, y] of [[420, 300], [1480, 250], [1250, 800], [560, 780], [960, 540]]) pts += `<circle cx="${x}" cy="${y}" r="26" fill="#14a89a" opacity=".16"/><circle cx="${x}" cy="${y}" r="9" fill="#14a89a"/>`;
-const vlStart = `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#0a0c0b"/>${streets}${pts}</svg>`;
-const vlEnd = `<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none"><rect width="1920" height="1080" fill="#0a0c0b"/>
+const hub = [990, 550];
+let pts = `<circle cx="${hub[0]}" cy="${hub[1]}" r="34" fill="#14a89a" opacity=".16"/><circle cx="${hub[0]}" cy="${hub[1]}" r="12" fill="#14a89a"/>`;
+for (const [x, y, turn] of [[330, 220, 660], [1540, 220, 1320], [1540, 990, 1320], [440, 880, 660]]) {
+  pts += `<path d="M${x} ${y}H${turn}V${hub[1]}H${hub[0]}" fill="none" stroke="#14a89a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>`;
+  pts += `<circle cx="${x}" cy="${y}" r="24" fill="#14a89a" opacity=".16"/><circle cx="${x}" cy="${y}" r="9" fill="#e9f4f1"/>`;
+}
+const vlStart = `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#141917"/><g transform="rotate(-14 960 540)">${streets}${pts}</g></svg>`;
+const vlEnd = `<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none"><rect width="1920" height="1080" fill="#141917"/>
   <g transform="translate(960 480) scale(2.3) translate(-129 -129)">
     <circle cx="129" cy="132" r="11" fill="#14a89a"/>
     <path opacity="0.8" d="M55.102 113.105C58.0853 95.7768 66.9847 80.0193 80.2836 68.5171C93.5826 57.015 110.458 50.4799 128.035 50.0254C145.613 49.5709 162.804 55.2251 176.679 66.0245C190.555 76.824 200.257 92.1006 204.132 109.251C208.006 126.402 205.815 144.366 197.93 160.082C190.045 175.798 176.954 188.293 160.889 195.44C144.824 202.586 126.778 203.941 109.826 199.273C92.8735 194.606 78.0641 184.205 67.9209 169.843" stroke="#14a89a" stroke-width="18" stroke-linecap="round"/>
