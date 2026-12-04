@@ -627,11 +627,24 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       : `<div class="art hello"><div class="a-mono">${esc(initials)}</div><p class="a-label">${esc(SITE.name)}</p></div>`,
   };
 
+  const rolls = s => s.film && !s.site && !reduced && !saveData;   // does this project's film play here?
+  let sound = false;                                               // films are silent until the visitor asks
+  const soundHTML = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/>${sound
+    ? `<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>` : `<path d="m16 9.5 5 5m0-5-5 5"/>`}</svg>Sound ${sound ? "on" : "off"}`;
   function panelHTML(s, plain) {
     let i = 0;
     // a project with a live site shows the site itself, in a slim browser window. With a highlight reel,
     // the picture under it is the wide one on phones too, so the reel and the picture line up.
     const film = s.site && s.site.reel && !reduced && !saveData;
+    // A project with a product film plays it full screen: the film itself has no words, so its lines are laid
+    // over it here, and it closes on the mark with the wordmark under it. Without the film that closing card is the screen.
+    if (s.film && !s.site && !plain) return `<div class="p-film">
+        <img class="f-still" src="${esc(s.film.src)}.webp" alt="${esc(s.name)}. ${esc(s.line)}">
+        ${rolls(s) ? `<video class="s-reel" src="${esc(s.film.src)}.mp4" muted playsinline preload="none" aria-hidden="true"></video>` : ""}
+        <img class="f-word" src="${esc(s.film.src)}-word.webp" alt="">
+        ${(s.film.lines || []).map(([at, words]) => `<p class="f-line" data-at="${at}">${esc(words)}</p>`).join("")}
+        ${s.film.last ? `<p class="f-line f-last">${esc(s.film.last)}</p>` : ""}
+      </div>`;
     if (s.site && !plain) return `<div class="p-site">
         <div class="s-bar"><i></i><i></i><i></i><span class="s-url">${esc(s.site.address)}</span><em>${esc(s.eyebrow)}</em></div>
         <picture class="s-page">${film ? "" : `<source media="(max-aspect-ratio: 11/10)" srcset="${esc(s.site.shot)}-narrow.webp">`}
@@ -656,7 +669,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     return `<div class="c-text c-brief"><p class="c-wall">${esc(s.room.label)}${count}</p>
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
-      <p class="c-body">${esc(s.body)}</p>${link}</div>`;
+      <p class="c-body">${esc(s.body)}</p>${link}${rolls(s)
+        ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}</div>`;
   }
 
   // Show a project on its room's screen. (Getting to another room is go()'s job.)
@@ -670,18 +684,32 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       r.glow.style.setProperty("--accent", s.accent);
       r.panel.innerHTML = panelHTML(s);
       // if the picture of the site can't be fetched, the screen falls back to the project's own words
-      const pic = $(".s-page img", r.panel);
+      const pic = $(".s-page img, .f-still", r.panel);
       if (pic) pic.addEventListener("error", () => { if (r.cur === s.n) r.panel.innerHTML = panelHTML(s, true); });
       // Its highlight reel fades in over the picture once it is really playing, and bows out if it can't.
       // The reel opens on the same view as the picture, so at the end it dissolves back to the picture and starts over.
       const film = $(".s-reel", r.panel);
+      const card = film && film.closest(".p-film");
       if (film) {
-        film.addEventListener("playing", () => film.classList.add("on"));
+        film.addEventListener("playing", () => {
+          film.classList.add("on");
+          if (card) { card.classList.add("is-rolling"); card.classList.remove("is-dip"); }
+        });
+        // a product film's lines come and go on the film's own clock
+        if (card) film.addEventListener("timeupdate", () => $$(".f-line[data-at]", card).forEach(l => {
+          const t = film.currentTime - l.dataset.at;
+          l.classList.toggle("on", t >= 0 && t < 2.8);
+        }));
         film.addEventListener("ended", () => {
+          if (card) {   // hold on the mark while the wordmark lands under it, dip to black, start over
+            card.classList.remove("is-rolling");
+            setTimeout(() => card.classList.add("is-dip"), 4400);
+            return setTimeout(() => { film.currentTime = 0; reels(); }, 5000);
+          }
           film.classList.remove("on");
           setTimeout(() => { film.currentTime = 0; reels(); }, 700);
         });
-        film.addEventListener("error", () => film.remove());
+        film.addEventListener("error", () => { film.remove(); if (card) card.classList.remove("is-rolling", "is-dip"); });
       }
       reels();
       if (scene === r.id) { caption.innerHTML = captionHTML(s); caption.scrollTop = 0; }
@@ -698,10 +726,20 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   function reels() {
     ROOMS.forEach(r => $$(".s-reel", r.panel).forEach(v => {
       if (scene !== r.id || document.hidden) return v.pause();
+      v.muted = !(sound && v.closest(".p-film"));
       const p = v.play();
-      if (p) p.catch(() => {});   // a browser that won't autoplay keeps the picture
+      // a browser that won't play it with sound gets it silent, and one that won't autoplay keeps the picture
+      if (p) p.catch(() => { if (!v.muted) { v.muted = true; const q = v.play(); if (q) q.catch(() => {}); } });
     }));
   }
+  caption.addEventListener("click", e => {
+    const b = e.target.closest(".c-sound");
+    if (!b) return;
+    sound = !sound;
+    b.setAttribute("aria-pressed", sound);
+    b.innerHTML = soundHTML();
+    reels();
+  });
   document.addEventListener("visibilitychange", reels);
   // the next or previous project: on this screen if it lives in this room, otherwise a walk to its room
   function step(dir) {

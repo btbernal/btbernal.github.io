@@ -213,6 +213,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .s-reel.on { opacity: 1; }
 .is-portrait .s-reel { height: calc(100% - 92px); }
 .screen:has(.p-site)::after { box-shadow: inset 0 0 0 3px #060606, inset 0 0 46px rgba(0, 0, 0, .2); }   /* a bright page needs less falloff */
+/* a product film on the screen: the film, its lines of words over it, and the wordmark that lands under the closing mark */
+.p-film { position: absolute; inset: 0; background: #08090a; animation: tune .7s ease both; }
+.p-film > * { transition: opacity .5s ease; }
+.p-film img, .p-film .s-reel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.f-line { position: absolute; left: 0; right: 0; bottom: 13%; text-align: center; font-size: 40px; line-height: 1.2; letter-spacing: -.01em; color: #f6f7f8; opacity: 0; transition-duration: .7s; }
+.f-line.on { opacity: 1; }
+.f-last { bottom: 15%; font-size: 30px; color: rgba(246, 247, 248, .66); opacity: 1; }
+.f-word, .f-last { transition-duration: 1s; }
+.is-rolling .f-word, .is-rolling .f-last { opacity: 0; transition-duration: .3s; }
+.p-film.is-dip > * { opacity: 0; transition-duration: .5s; }
+.screen:has(.p-film)::after { box-shadow: inset 0 0 0 3px #060606, inset 0 0 46px rgba(0, 0, 0, .2); }
+.is-portrait .f-line { font-size: 58px; }
+.is-portrait .f-last { font-size: 44px; }
 .is-portrait .s-bar { height: 92px; padding: 0 34px; gap: 15px; font-size: 38px; }
 .is-portrait .s-bar i { width: 20px; height: 20px; }
 .is-portrait .s-url { padding: 8px 30px 10px; }
@@ -391,6 +404,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .c-list svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .c-list button:active { background: color-mix(in srgb, var(--fg) 6%, transparent); }
 .c-link { display: inline-flex; gap: 6px; margin-top: 12px; padding: 8px 14px; border-radius: 999px; background: var(--pick); color: var(--pick-fg); text-decoration: none; font-size: 14px; }
+.c-sound { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 7px 14px 7px 11px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; color: var(--fg-soft); }
+.c-sound[aria-pressed="true"] { color: var(--fg); border-color: currentColor; }
+.c-sound svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.c-link + .c-sound { margin-left: 8px; }
 .is-close .caption { opacity: 0; transform: translateY(10px); pointer-events: none; }
 
 .dock { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; }
