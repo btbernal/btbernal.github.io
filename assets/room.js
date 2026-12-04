@@ -449,6 +449,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     paintLight();
     lightStage(to);   // in case the light moved on while this scene was loading
     sway();
+    reels();
   }
 
   // Go to a scene. Going deeper, the camera pushes toward `focus` (the door, a frame) while the
@@ -627,11 +628,14 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
 
   function panelHTML(s, plain) {
     let i = 0;
-    // a project with a live site shows the site itself, in a slim browser window
+    // a project with a live site shows the site itself, in a slim browser window. With a highlight reel,
+    // the picture under it is the wide one on phones too, so the reel and the picture line up.
+    const film = s.site && s.site.reel && !reduced && !saveData;
     if (s.site && !plain) return `<div class="p-site">
         <div class="s-bar"><i></i><i></i><i></i><span class="s-url">${esc(s.site.address)}</span><em>${esc(s.eyebrow)}</em></div>
-        <picture class="s-page"><source media="(max-aspect-ratio: 11/10)" srcset="${esc(s.site.shot)}-narrow.webp">
+        <picture class="s-page">${film ? "" : `<source media="(max-aspect-ratio: 11/10)" srcset="${esc(s.site.shot)}-narrow.webp">`}
           <img src="${esc(s.site.shot)}-wide.webp" alt="The ${esc(s.site.address)} home page. ${esc(s.line)}"></picture>
+        ${film ? `<video class="s-reel" src="${esc(s.site.shot)}-reel.mp4" muted playsinline preload="none" aria-hidden="true"></video>` : ""}
       </div>`;
     const art = typeof ART[s.art] === "function" ? ART[s.art](s) : ART[s.art] || "";
     return `<div class="p-copy">
@@ -647,7 +651,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     const count = s.room.items.length > 1 ? ` · ${s.n + 1} of ${s.room.items.length}` : "";
     const link = s.link && s.link.href
       ? `<a class="c-link" href="${esc(s.link.href)}" target="_blank" rel="noopener">${esc(s.link.label)} <span aria-hidden="true">↗</span></a>` : "";
-    return `<div class="c-text"><p class="c-wall">${esc(s.room.label)}${count}</p>
+    // a project whose site is on the screen keeps its card short: the screen already says the rest
+    return `<div class="c-text${s.site ? " c-brief" : ""}"><p class="c-wall">${esc(s.room.label)}${count}</p>
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
       <p class="c-body">${esc(s.body)}</p>${link}</div>`;
@@ -666,6 +671,18 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       // if the picture of the site can't be fetched, the screen falls back to the project's own words
       const pic = $(".s-page img", r.panel);
       if (pic) pic.addEventListener("error", () => { if (r.cur === s.n) r.panel.innerHTML = panelHTML(s, true); });
+      // Its highlight reel fades in over the picture once it is really playing, and bows out if it can't.
+      // The reel opens on the same view as the picture, so at the end it dissolves back to the picture and starts over.
+      const film = $(".s-reel", r.panel);
+      if (film) {
+        film.addEventListener("playing", () => film.classList.add("on"));
+        film.addEventListener("ended", () => {
+          film.classList.remove("on");
+          setTimeout(() => { film.currentTime = 0; reels(); }, 700);
+        });
+        film.addEventListener("error", () => film.remove());
+      }
+      reels();
       if (scene === r.id) { caption.innerHTML = captionHTML(s); caption.scrollTop = 0; }
       room.classList.remove("is-cutting");
     };
@@ -676,6 +693,15 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     room.classList.add("is-cutting");
     swapTimer = setTimeout(paint, 260);
   }
+  // a site's highlight reel runs only while you are standing in its room
+  function reels() {
+    ROOMS.forEach(r => $$(".s-reel", r.panel).forEach(v => {
+      if (scene !== r.id || document.hidden) return v.pause();
+      const p = v.play();
+      if (p) p.catch(() => {});   // a browser that won't autoplay keeps the picture
+    }));
+  }
+  document.addEventListener("visibilitychange", reels);
   // the next or previous project: on this screen if it lives in this room, otherwise a walk to its room
   function step(dir) {
     const i = (index + dir + slides.length) % slides.length;

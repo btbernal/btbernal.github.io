@@ -21,9 +21,10 @@
     art       the small live piece on the right of the screen:
               "eta", "board", "record", "frame", "browser" or "hello"
     link      { label, href }. Leave href "" to hide the button.
-    site      for a project that is live on the web: { address, shot }. The screen then
+    site      for a project that is live on the web: { address, shot, reel }. The screen then
               shows the site itself instead of the headline. "shot" is the picture of it,
-              made with tools/shoot_site.js (see the README).
+              and "reel: true" plays a short scroll through it. Both are made with
+              tools/shoot_site.js (see the README).
 
   And for its print on the gallery wall:
     frame     which frame it hangs in, 1 to 13 (left to right, top row first)
@@ -92,7 +93,7 @@ window.ROOMS = [
         body: "Built from years in the field doing procedures at the bedside. VisionLive gives mobile radiology crews and the facilities they serve one shared, live view of where a trip stands, so nobody is calling around asking when the tech will arrive.",
         stats: [["Live", "ETA"], ["One", "shared record"], ["Building", "status"]],
         accent: "#7CCFC4", art: "eta",
-        site: { address: "visionlive.app", shot: "assets/sites/visionlive" },
+        site: { address: "visionlive.app", shot: "assets/sites/visionlive", reel: true },
         link: { label: "Visit visionlive.app", href: "https://visionlive.app" },
         frame: 2, print: "#3E7C75", ink: "light",
       },

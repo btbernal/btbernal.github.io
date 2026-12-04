@@ -205,7 +205,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .s-url { margin-left: 16px; padding: 5px 22px 6px; border-radius: 999px; background: rgba(255, 255, 255, .09); color: rgba(244, 240, 233, .86); }
 .s-bar em { margin-left: auto; font-style: normal; color: var(--accent); }
 .s-page { flex: 1; min-height: 0; }
-.s-page img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.s-page img, .s-reel { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* the highlight reel sits over the picture and fades in once it is playing */
+.s-reel { position: absolute; left: 0; bottom: 0; height: calc(100% - 56px); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.s-reel.on { opacity: 1; }
+.is-portrait .s-reel { height: calc(100% - 92px); }
 .screen:has(.p-site)::after { box-shadow: inset 0 0 0 3px #060606, inset 0 0 46px rgba(0, 0, 0, .2); }   /* a bright page needs less falloff */
 .is-portrait .s-bar { height: 92px; padding: 0 34px; gap: 15px; font-size: 38px; }
 .is-portrait .s-bar i { width: 20px; height: 20px; }
@@ -374,6 +378,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .caption h2 { margin-top: 2px; font-size: 22px; font-weight: 500; letter-spacing: -.01em; line-height: 1.2; }
 .c-line { margin-top: 6px; color: var(--fg-soft); text-wrap: pretty; }
 .c-body { display: none; }
+.room:not(.is-portrait) .c-brief .c-line { display: none; }
+.room:not(.is-portrait) .c-brief .c-link { margin-top: 10px; }
 .c-list { display: none; list-style: none; padding: 0; margin-top: 14px; }
 .c-list button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 8px 2px; text-align: left; border-top: 1px solid var(--line); }
 .c-list i { flex: none; width: 30px; height: 38px; margin: 0 5px; outline: 1px solid var(--line); outline-offset: 4px; }
