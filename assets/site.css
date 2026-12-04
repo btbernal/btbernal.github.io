@@ -79,6 +79,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .shot { position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease; }
 .shot.on { opacity: 1; }
 .shot img { display: block; width: 100%; height: 100%; }
+/* the camera's slow sway: the still redrawn on a canvas, near things sliding further than far ones */
+.sway { position: absolute; inset: 0; z-index: 9999; width: 100%; height: 100%; visibility: hidden; }
+.sway.on { visibility: visible; }
 
 /* walking between scenes: the view washes to the next wall's colour while the camera pushes in */
 .veil { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .7s ease; }

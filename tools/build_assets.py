@@ -208,6 +208,41 @@ def walk_clip(clip, dest, box, size, end):
                     "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dest)], check=True)
 
 
+def depth_map(src, dest, size, T, around, width=1024):
+    """A room's depth map (near things bright), cut to the still's own edges and softened for the
+    page, which uses it to slide near things further than far ones as the camera sways. Returns
+    the depth of the wall that `around` (x0, y0, x1, y1, fractions of the still) hangs on."""
+    d = Image.open(src).convert("L")
+    W0, H0 = size
+    kx, ky = d.width / W0, d.height / H0
+    d = d.resize((width, round(width * (H0 - 2 * T) / (W0 - 2 * T))), Image.LANCZOS,
+                 box=(T * kx, T * ky, d.width - T * kx, d.height - T * ky))
+    a = np.asarray(d, float) / 255
+    x0, y0, x1, y1 = around
+    mx, my = (x1 - x0) * 0.1, (y1 - y0) * 0.1
+    wall = np.median(a[int(max(0, y0 - my) * d.height):int(min(1, y1 + my) * d.height),
+                       int(max(0, x0 - mx) * d.width):int(min(1, x1 + mx) * d.width)])
+    # What is further off than that wall is the view through a window. Left alone it would smear
+    # between the window's bars, so each pane is filled in from its frame and moves with it.
+    hole = a < wall - 0.03
+    for _ in range(max(a.shape)):
+        if not hole.any():
+            break
+        known = np.pad(np.where(hole, -1.0, a), 1, constant_values=-1.0)
+        near = np.max([known[1 + dy:1 + dy + a.shape[0], 1 + dx:1 + dx + a.shape[1]]
+                       for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
+        grow = hole & (near >= 0)
+        a[grow] = near[grow]
+        hole &= ~grow
+    d = Image.fromarray(np.round(a * 255).astype(np.uint8))
+    # Ripples in the map would bend straight things like window bars, so they are evened out without
+    # softening edges. Then near things grow by a pixel or two, so the stretch at their edges lands
+    # on what is behind them.
+    d = d.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.1))
+    d.save(dest, quality=86, method=6)
+    return round(float(wall), 4)
+
+
 def main():
     rooms = json.loads((ROOT / "tools/sources.json").read_text())
     SRC.mkdir(exist_ok=True)
@@ -316,6 +351,12 @@ def main():
         elif hand:
             b = box(hand)
             out[room]["screen"] = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]
+        if "depth" in spec:                              # for the camera's slow sway: what is near and what is far
+            pts = np.array(out[room].get("frames") or [c + c for c in out[room]["screen"]])
+            around = [pts[:, 0].min(), pts[:, 1].min(), pts[:, 2].max(), pts[:, 3].max()]
+            out[room]["depth"] = depth_map(fetch(spec["depth"], SRC / f"{room}-depth.png"), dest / "depth.webp", (W0, H0), T, around)
+            if "hold" in spec:                           # a wider patch to keep still than the screen alone (the kitchen's pendant hangs in front of it)
+                out[room]["hold"] = [min(1, max(0, v)) for v in box(spec["hold"])]
         if "screen_cut" in spec:                         # something hanging in front of the screen: the outline to cut out of it
             out[room]["cut"] = [[fx(x * W0), fy(y * H0)] for x, y in spec["screen_cut"]]
         print(room, out[room])

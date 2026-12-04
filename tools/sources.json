@@ -59,7 +59,8 @@
       "day": "#e9e4da",
       "dusk": "#8f8a86",
       "night": "#2a2520"
-    }
+    },
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353389084_d22a3ebf_1796353389132_c7776724.png"
   },
   "gallery": {
     "base": "day",
@@ -121,7 +122,8 @@
         0.6735,
         0.6236
       ]
-    ]
+    ],
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353848730_6db980f7_1796353848813_e111f865.png"
   },
   "kitchen": {
     "base": "day",
@@ -188,6 +190,13 @@
         0.75218,
         0.28711
       ]
+    ],
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353795600_075d38d5_1796353795641_37ec7e18.png",
+    "hold": [
+      0.62,
+      0.0,
+      0.965,
+      0.455
     ]
   },
   "creative": {
@@ -207,6 +216,7 @@
       "day": "#3a3431",
       "dusk": "#332c28",
       "night": "#231d1a"
-    }
+    },
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353791139_69bfa120_1796353791161_2cdaebdc.png"
   }
 }

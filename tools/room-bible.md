@@ -119,3 +119,12 @@ rust swivel chair). Dusk and night are edits of that day shot.
 **Night**
 
 > it is night, around 9pm. Through the windows on the right it is dark, a deep blue night with the oak trees as faint silhouettes and one or two small warm garden lights. Inside, the room is lit only by the amber ceiling cove, the warm shelf lights and the candle, so it is darker, cozy and moody, with the charcoal wall falling into soft shadow.
+
+## Depth maps (for the camera's slow sway)
+
+One per scene, from the day render: OpenArt, Create Depth Map tool, image in, grayscale depth
+out (near is bright). No prompt. Put the result's address in `tools/sources.json` as `depth`
+and rebuild that room. A render that changes shape (not just light) needs a new depth map.
+
+What did not work: asking Veo 3.1 for a slow sideways camera move from the still. Twice it kept
+the camera almost still and slid the sofas, or a glass door, across the room instead.

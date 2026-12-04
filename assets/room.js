@@ -97,6 +97,11 @@
 
   const geo = {};
   let zoomed = false, portrait = false;
+  // the camera's slow sway: how far the stage slides (a share of its width), how much further the
+  // nearest things slide, and how many seconds a full sway takes
+  const SWAY = { x: 0.011, near: 0.034, turn: 26 };
+  const movers = {};
+  const sways = sc => !reduced && SHOTS[sc].depth != null;
   // the gallery's frames, taken together
   const gx0 = Math.min(...FRAMES.map(f => f[0])), gx1 = Math.max(...FRAMES.map(f => f[2]));
   const gy0 = Math.min(...FRAMES.map(f => f[1])), gy1 = Math.max(...FRAMES.map(f => f[3]));
@@ -113,7 +118,10 @@
   function layout() {
     const vw = room.clientWidth, vh = room.clientHeight;
     portrait = vw / vh < 1.1;
-    const cover = sc => Math.max(vw, vh * SHOTS[sc].aspect);
+    // a scene that sways is fitted a little large and kept clear of the window's edges, so they never slide into view
+    const over = sc => (sways(sc) && !portrait ? 1 + 2.4 * SWAY.x : 1);
+    const cover = sc => Math.max(vw, vh * SHOTS[sc].aspect) * over(sc);
+    const slack = (v, lo, m) => Math.min(-m, Math.max(lo + m, v));
     room.classList.toggle("is-portrait", portrait);
     let W, H, f;
 
@@ -138,7 +146,7 @@
       place("gallery", W, vw / 2 - W * mid(gx0, gx1), top, f, top + (gy1 + 0.045) * H);
     } else {
       W = cover("gallery"); H = W / SHOTS.gallery.aspect;
-      place("gallery", W, (vw - W) / 2, Math.min(0, Math.max(vh - H, vh * 0.47 - mid(gy0, gy1) * H)), f);
+      place("gallery", W, (vw - W) / 2, slack(vh * 0.47 - mid(gy0, gy1) * H, vh - H, (over("gallery") - 1) * H / 4), f);
     }
 
     // Rooms. Wide: fill the window with the part of the still the room opens on, screen in view.
@@ -153,12 +161,12 @@
         left = vw / 2 - W * f[0]; top = sTop - r.y0 * H;
         sheet = Math.max(sBottom + 0.05 * vw, Math.min(sBottom + 0.28 * vw, vh - 330));
       } else {
-        W = Math.max(vw / (v[2] - v[0]), (vh * A) / (v[3] - v[1])); H = W / A;
+        W = Math.max(vw / (v[2] - v[0]), (vh * A) / (v[3] - v[1])) * over(r.id); H = W / A;
         left = vw / 2 - W * mid(v[0], v[2]); top = vh / 2 - H * mid(v[1], v[3]);
         // keep the screen clear of the window's edges, the name at the top and the dock at the bottom
         left = Math.max(Math.min(left, vw - 24 - r.x1 * W), 24 - r.x0 * W);
         top = Math.max(Math.min(top, vh - 104 - r.y1 * H), 84 - r.y0 * H);
-        left = Math.min(0, Math.max(vw - W, left)); top = Math.min(0, Math.max(vh - H, top));
+        left = slack(left, vw - W, (over(r.id) - 1) * W / 2.2); top = slack(top, vh - H, (over(r.id) - 1) * H / 4);
       }
       place(r.id, W, left, top, f, sheet);
       const g = geo[r.id];
@@ -166,7 +174,9 @@
       Object.assign(g, { vw, vh, sw: (r.x1 - r.x0) * g.W, sh: (r.y1 - r.y0) * g.H });
     });
 
+    for (const sc in movers) if (movers[sc]) sizeMover(sc);
     sceneVars();
+    sway();
     moveCamera();
   }
 
@@ -183,12 +193,14 @@
   function moveCamera() {
     const g = geo[scene], on = zoomed && !!R[scene] && !portrait;
     room.classList.toggle("is-close", on);
+    if (!on) sway();
     if (busy) return;
     if (!on) { camera.style.transform = ""; return; }
     // keep the screen clear of the name at the top and the dock at the bottom
     const padTop = 84, padBottom = 96, room_h = g.vh - padTop - padBottom;
     const z = Math.min((0.92 * g.vw) / g.sw, room_h / g.sh);
-    camera.style.transform = `translate(${g.vw / 2 - z * g.fx}px,${padTop + room_h / 2 - z * g.fy}px) scale(${z})`;
+    const [dx, dy] = g.off || [0, 0];   // the stage is part-way through its sway
+    camera.style.transform = `translate(${g.vw / 2 - z * (g.fx + dx)}px,${padTop + room_h / 2 - z * (g.fy + dy)}px) scale(${z})`;
   }
 
   function setZoom(on) {
@@ -233,6 +245,7 @@
       if (img.complete && img.naturalWidth) done(); else { img.onload = done; img.onerror = res; }
     });
     $(".shots", stages[sc]).appendChild(pic);
+    img.addEventListener("load", () => { const m = movers[sc]; if (m && m.lit === state) paintMover(sc, state); });   // a sharper file after a resize
     return (shots[sc][state] = { pic, ready }).ready;
   }
 
@@ -255,6 +268,7 @@
       stages[sc].classList.add("lit");
       if (sc === scene) paintLight();
       if (sc === "outside" && scene === sc) showGuest(state);
+      paintMover(sc, state);
     });
   }
 
@@ -286,6 +300,130 @@
     lightMode === "auto" ? tick() : setLight(lightMode);
   }));
 
+  /* ---------- the camera's slow sway ---------- */
+
+  // A scene with a depth map (near things bright) is drawn on a canvas over its still. As the
+  // camera sways from side to side, near things slide further than far ones. The wall the screen
+  // or the prints hang on is the still point of the drawing, so they stay glued to it, and the
+  // whole stage slides a little with that wall. A pointer leans the view a touch as well.
+  const VERT = "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
+  // For each pixel, walk the line of sight down from the nearest depth until it meets the room, so a
+  // near thing covers what is behind it and the gap it leaves is filled from the wall beside it.
+  const FRAG = `precision highp float;varying vec2 uv;uniform sampler2D A,B,D;uniform float fade,wall;uniform vec2 cam;uniform vec4 hold;
+float lift(vec2 q){vec2 o=max(hold.xy-q,q-hold.zw);
+return clamp(texture2D(D,q).r-wall,-.04,.44)*smoothstep(0.,.07,max(o.x,o.y));}
+void main(){float t=.44,was=lift(uv+cam*t)-t;
+for(int i=0;i<16;i++){float n=t-.03,now=lift(uv+cam*n)-n;
+if(now>=0.){t=mix(t,n,was/(was-now-.00001));break;}
+t=n;was=now;}
+vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
+  let swayT = 0, swayAt = 0, swaying = 0, lean = [0, 0], leanTo = [0, 0];
+
+  function mover(sc) {
+    if (movers[sc] !== undefined) return movers[sc];
+    movers[sc] = null;
+    if (!sways(sc)) return null;
+    const cv = document.createElement("canvas");
+    // (the canvas keeps its alpha channel: an opaque one under the screen made Chrome drop part of the room at some window sizes)
+    const gl = cv.getContext("webgl", { antialias: false, powerPreference: "low-power" });
+    if (!gl) return null;
+    const prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, src]) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+    });
+    gl.bindAttribLocation(prog, 0, "p");
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const u = {};
+    ["A", "B", "D", "fade", "wall", "cam", "hold"].forEach(n => (u[n] = gl.getUniformLocation(prog, n)));
+    ["A", "B", "D"].forEach((n, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+      gl.uniform1i(u[n], i);
+    });
+    const r = R[sc];
+    gl.uniform1f(u.wall, SHOTS[sc].depth);
+    gl.uniform4fv(u.hold, SHOTS[sc].hold || (r ? [r.x0, r.y0, r.x1, r.y1] : [gx0, gy0, gx1, gy1]));   // nothing moves on or right around this
+    const m = (movers[sc] = { cv, gl, u, lit: null, next: null, fade: 0, deep: false, gain: 0 });
+    const d = new Image();
+    d.onload = () => { m.put(2, d); m.deep = true; sway(); };
+    d.src = `assets/rooms/${sc}/depth.webp`;
+    const quit = () => { cv.remove(); movers[sc] = null; };   // back to the plain still
+    m.put = (unit, img) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, unit === 2 ? gl.LUMINANCE : gl.RGB, unit === 2 ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img); }
+      catch (e) { quit(); }
+      if (unit < 2 && img.naturalWidth !== m.wide) { m.wide = img.naturalWidth; if (movers[sc]) sizeMover(sc); }
+    };
+    cv.className = "sway";
+    cv.addEventListener("webglcontextlost", quit);
+    $(".shots", stages[sc]).appendChild(cv);
+    sizeMover(sc);
+    return m;
+  }
+
+  // as many pixels as the stage shows, and no more than the still has
+  function sizeMover(sc) {
+    const m = movers[sc], g = geo[sc];
+    const k = Math.min(devicePixelRatio || 1, (m.wide || 1920) / g.W, Math.sqrt(4.2e6 / (g.W * g.H)));
+    m.cv.width = Math.round(g.W * k); m.cv.height = Math.round(g.H * k);
+    m.gl.viewport(0, 0, m.cv.width, m.cv.height);
+  }
+
+  // hand the canvas the still for this light: straight in the first time, a cross-fade after that
+  function paintMover(sc, state) {
+    const m = mover(sc), set = shots[sc][state];
+    if (!m || !set) return;
+    const img = set.pic.lastChild;
+    if (!img.naturalWidth) return;
+    const live = () => movers[sc] === m;
+    if (!m.lit || m.lit === state || sc !== scene) { m.put(0, img); m.lit = state; m.next = null; m.fade = 0; }
+    else {
+      if (m.next && m.fade > 0.5) { m.put(0, shots[sc][m.next].pic.lastChild); m.lit = m.next; }
+      m.put(1, img); m.next = state; m.fade = 0;
+    }
+    if (live() && sc === scene) sway();
+  }
+
+  function sway(now) {
+    if (now === undefined) { if (!swaying) swaying = requestAnimationFrame(sway); return; }
+    swaying = 0;
+    const m = movers[scene], g = geo[scene];
+    if (!m || !g) return;
+    if (now - swayAt < 28) { swaying = requestAnimationFrame(sway); return; }   // it is a slow move: thirty frames a second is plenty
+    const dt = Math.min(0.1, (now - swayAt) / 1000 || 0);
+    swayAt = now;
+    const held = room.classList.contains("is-close");
+    if (!held) swayT += dt;
+    if (m.deep && m.lit) m.gain = Math.min(1, m.gain + dt / 2.5);           // ease in from the still
+    if (m.next) { m.fade += dt / 2.4; if (m.fade >= 1) { m.put(0, shots[scene][m.next].pic.lastChild); m.lit = m.next; m.next = null; m.fade = 0; } }
+    lean = lean.map((v, i) => v + (leanTo[i] - v) * Math.min(1, dt * 3));
+    const x = Math.sin((2 * Math.PI * swayT) / SWAY.turn), y = 0.3 * Math.sin((2 * Math.PI * swayT) / (SWAY.turn * 1.618));
+    // the stage goes with the wall (not on a phone, where the screen stays put and the room slides behind it)
+    g.off = portrait ? [0, 0] : [-x * SWAY.x * g.W, y * SWAY.x * g.W];
+    stages[scene].style.translate = `${g.off[0].toFixed(2)}px ${g.off[1].toFixed(2)}px`;
+    if (m.deep && m.lit) {
+      const e = m.gain * m.gain * (3 - 2 * m.gain), gl = m.gl;
+      gl.uniform2f(m.u.cam, (x * e + lean[0]) * SWAY.near, -(y * e + lean[1]) * SWAY.near * SHOTS[scene].aspect);
+      gl.uniform1f(m.u.fade, m.fade * m.fade * (3 - 2 * m.fade));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      m.cv.classList.add("on");
+    }
+    if ((!held || m.next) && !document.hidden) swaying = requestAnimationFrame(sway);   // it holds still while you step closer to read
+  }
+  if (canHover) addEventListener("pointermove", e => {
+    leanTo = [(e.clientX / innerWidth - 0.5) * 0.7, -(e.clientY / innerHeight - 0.5) * 0.5];
+  });
+  document.addEventListener("visibilitychange", () => sway());
+
   /* ---------- walking from scene to scene ---------- */
 
   // the instant part of a scene change
@@ -310,6 +448,7 @@
     sceneVars();
     paintLight();
     lightStage(to);   // in case the light moved on while this scene was loading
+    sway();
   }
 
   // Go to a scene. Going deeper, the camera pushes toward `focus` (the door, a frame) while the
@@ -596,6 +735,6 @@
   // fetch what comes next quietly: the gallery from outside, then this scene's other lights
   if (!saveData) addEventListener("load", () => {
     setTimeout(() => { if (scene === "outside") loadShot("gallery", light); }, 1800);
-    setTimeout(() => SHOTS[scene].states.forEach(s => loadShot(scene, s)), 4500);
+    setTimeout(() => { if (scene) SHOTS[scene].states.forEach(s => loadShot(scene, s)); }, 4500);
   });
 })();

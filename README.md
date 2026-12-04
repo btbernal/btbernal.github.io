@@ -15,11 +15,11 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | --- | --- |
 | `index.html` | The page: the outside of the house and the gallery wall. The rooms are added from `content.js`. |
 | `assets/content.js` | **All the words.** Your name, the landing text, the rooms, each project, and which frame it hangs in. |
-| `assets/room.js` | Fits each scene to the window, walks between them, maps each room's panel onto its screen, runs the lighting. |
+| `assets/room.js` | Fits each scene to the window, walks between them, maps each room's panel onto its screen, runs the lighting and the camera's slow sway. |
 | `assets/site.css` | All styling, including the prints on the gallery wall and the panels on the screen. |
 | `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
-| `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). |
-| `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, makes room around the model outside, cuts out the figure and his walk-up clip, and writes the web images. |
+| `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). The gallery and the rooms each hold a depth map (`depth.webp`) for the camera's sway. |
+| `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, makes room around the model outside, cuts out the figure and his walk-up clip, prepares the depth maps, and writes the web images. |
 | `tools/sources.json` | Which OpenArt render is used for each room and light. |
 | `tools/room-bible.md` | The prompts used to make each render, so new shots match. |
 
@@ -74,6 +74,22 @@ script cuts the patch around him out of a second render, and the same patch out 
 walk-up clip, and the page lays that small picture or video over the empty set. Visitors who
 ask for reduced motion, and lights that have no clip yet, get him standing at the door.
 
+## The camera's slow sway
+
+Inside the house the camera drifts slowly from side to side, so near things (sofas, plants,
+the kitchen island) slide past far ones. It is not a video. Each scene has a small depth map
+(`depth.webp`, near things bright, made with OpenArt's Create Depth Map tool from the day
+render and listed as `depth` in `tools/sources.json`), and the page redraws the still on a
+canvas with it. The wall the screen or the prints hang on is the still point, so they stay
+glued to it. The same map serves day, dusk and night.
+
+The build script softens the map and fills in window panes, which would otherwise smear
+between the bars. `hold` in `tools/sources.json` widens the patch that never moves (the
+kitchen's pendant hangs in front of its screen). On a phone held upright the screen stays put
+and the room moves behind it. The sway pauses while you step closer to read, and visitors who
+ask for reduced motion, or whose browser has no WebGL, get the plain still. How far and how
+fast it moves is `SWAY` near the top of `assets/room.js`.
+
 ## Light
 
 | Local time | Light |
@@ -88,7 +104,8 @@ Visitors can also pick a light by hand with the control at the top right.
 
 - [x] M1: living room with a live screen, three walls of projects, day, dusk and night, desktop and phone
 - [x] Entry: the outside of the house as the landing (a clay cutaway model with a figure who walks up), and the gallery wall just inside
-- [ ] M2: camera drift video with the panel riding the move, and a second angle
+- [x] M2: the camera's slow sway through the gallery and the rooms (drawn live from a depth map; AI video clips were tried first and dropped: the model moved furniture around, and each clip was several megabytes)
+- [ ] A second camera angle per room
 - [ ] M3: asset pipeline for videos and portrait renders for phones
 - [x] M4: kitchen (sites for local businesses) and creative room (songs, Noisefloor, family hub)
 - [ ] M5: polish, sound, performance check on a phone
