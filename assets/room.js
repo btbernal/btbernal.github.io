@@ -565,7 +565,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     return `<button type="button" class="print ink-${s.ink === "light" ? "light" : "dark"}" data-to="${esc(s.id)}"
         style="left:${pct(x0 - PAD)};top:${pct(y0 - PAD * A)};width:${pct(x1 - x0 + 2 * PAD)};height:${pct(y1 - y0 + 2 * PAD * A)};--print:${esc(s.print || s.accent)};--i:${n}"
         aria-label="${esc(s.title || s.name)}, in the ${esc(s.room.label.toLowerCase())}">
-        <span class="f-in"><small>${esc(s.room.label)}</small><b>${esc(s.title || s.name)}</b></span></button>`;
+        <span class="f-in"><small>${esc(s.room.label)}</small>${s.logo
+          ? `<img class="f-logo" src="${esc(s.logo)}" alt="${esc(s.title || s.name)}">` : `<b>${esc(s.title || s.name)}</b>`}</span></button>`;
   }).join("");
 
   const galleryText = s => s
@@ -651,8 +652,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     const count = s.room.items.length > 1 ? ` · ${s.n + 1} of ${s.room.items.length}` : "";
     const link = s.link && s.link.href
       ? `<a class="c-link" href="${esc(s.link.href)}" target="_blank" rel="noopener">${esc(s.link.label)} <span aria-hidden="true">↗</span></a>` : "";
-    // a project whose site is on the screen keeps its card short: the screen already says the rest
-    return `<div class="c-text${s.site ? " c-brief" : ""}"><p class="c-wall">${esc(s.room.label)}${count}</p>
+    // on a computer the card stays short (the name and the button), because the screen says the rest
+    return `<div class="c-text c-brief"><p class="c-wall">${esc(s.room.label)}${count}</p>
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
       <p class="c-body">${esc(s.body)}</p>${link}</div>`;

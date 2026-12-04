@@ -132,6 +132,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .f-in { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 7cqmin 8cqmin; }
 .f-in small { font-size: clamp(10px, 7.2cqw, 15px); line-height: 1.1; opacity: .8; }
 .f-in b { font-weight: 400; font-size: clamp(13px, 15cqw, 40px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+/* a project with a logo hangs the logo itself, centred like a framed print */
+.f-logo { position: absolute; left: 50%; top: 52%; width: 76%; max-height: 46%; object-fit: contain; transform: translate(-50%, -50%); }
 .print:hover, .print:focus-visible { transform: translateY(-2px) scale(1.018); filter: brightness(1.07) saturate(1.06); }
 .print:active { transform: scale(.99); }
 .print:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -460,7 +462,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* the gallery on a phone: frames across the top, the same projects listed on the sheet */
 .is-portrait .c-list { display: block; }
 .is-portrait .stage[data-stage="gallery"] .shots { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
-@media (max-width: 600px) { .is-portrait .f-in { display: none; } }
+@media (max-width: 600px) {
+  .is-portrait .f-in:not(:has(.f-logo)), .is-portrait .f-in small { display: none; }
+  .is-portrait .f-logo { width: 78%; top: 50%; }
+}
 @media (max-height: 620px) {
   :root[data-scene="gallery"] .is-portrait :is(.c-line, .c-wall) { display: none; }
   :root[data-scene="gallery"] .is-portrait .c-list { margin-top: 8px; }

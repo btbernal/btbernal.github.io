@@ -30,6 +30,8 @@
     frame     which frame it hangs in, 1 to 13 (left to right, top row first)
     title     the words on the print (defaults to name)
     print     the print's color
+    logo      a picture of the project's logo (in assets/logos). The print then shows the
+              logo in place of the title. Pick a print color the logo is made to sit on.
     ink       "dark" or "light" lettering on the print
 
   To move a project to another room, cut it from one room's items and paste it into another's.
@@ -95,7 +97,7 @@ window.ROOMS = [
         accent: "#7CCFC4", art: "eta",
         site: { address: "visionlive.app", shot: "assets/sites/visionlive", reel: true },
         link: { label: "Visit visionlive.app", href: "https://visionlive.app" },
-        frame: 2, print: "#3E7C75", ink: "light",
+        frame: 2, print: "#F3F7F5", ink: "dark", logo: "assets/logos/visionlive.webp",
       },
     ],
   },
@@ -118,9 +120,9 @@ window.ROOMS = [
         line: "My calendar, lists and agent tasks on one calm board.",
         body: "A personal hub that pulls my calendar, lists and the tasks my AI agents share into one calm board. I built it because my attention was scattered across too many apps.",
         stats: [["Daily", "in use"], ["MCP", "connector"], ["Open", "source"]],
-        accent: "#D9B27E", art: "board",
+        accent: "#E4E6E8", art: "board",
         link: { label: "Source on GitHub", href: "" },        // TODO: public repo URL
-        frame: 9, print: "#CDA76F", ink: "dark",
+        frame: 9, print: "#08090A", ink: "light", logo: "assets/logos/noisefloor.webp",
       },
       {
         id: "familyhub", name: "Family hub", eyebrow: "For my family",
