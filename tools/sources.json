@@ -40,6 +40,10 @@
         "day": {
           "clip": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/Gdgg5Eg7YQqxGz02QUHd/sample_0_1796344455167_e2921595.mp4",
           "end": 5.45
+        },
+        "dusk": {
+          "clip": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/Gdgg5Eg7YQqxGz02QUHd/sample_0_1796345707829_46b00b29.mp4",
+          "end": 5.45
         }
       }
     }

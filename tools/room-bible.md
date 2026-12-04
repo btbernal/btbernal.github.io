@@ -72,7 +72,7 @@ The figure is a stand-in until he is sculpted to look like Brian.
 ### The walk-up clip
 
 Veo 3.1 (image to video, fast, 6 seconds, 1080p, no audio), with the empty day shot as the
-start frame and the figure shot as the end frame. He lowers his arms in the last half second,
+start frame and the figure shot as the end frame (and the same again with the two dusk shots). He lowers his arms in the last half second,
 so the clip is cut at 5.45 seconds (`end` in `tools/sources.json`).
 
 > Stop-motion claymation, locked-off static camera on a tripod, no camera movement, no zoom, no cuts. The miniature cutaway house set stays perfectly still and unchanged the whole time. A small clay puppet man in a charcoal sweater, dark jeans and white sneakers walks in from the bottom edge of the frame, strolling up the pale stone paver path toward the front doors with a cheerful bouncy stop-motion walk, seen from behind. When he reaches the porch steps just right of the glass front doors he stops, turns around to face the camera, smiles, raises his right arm in a big friendly wave and holds his left hand out toward the doors to invite the viewer in. He ends exactly in the pose of the final frame and holds still.

@@ -38,7 +38,8 @@ window.ROOM_SHOTS = {
         "night"
       ],
       "walk": [
-        "day"
+        "day",
+        "dusk"
       ]
     }
   },
