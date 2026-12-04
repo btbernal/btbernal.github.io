@@ -197,6 +197,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .p-stats dd { font-size: 24px; color: rgba(244, 240, 233, .6); }
 .p-art { display: flex; align-items: flex-end; min-width: 0; }
 
+/* a live site on the screen: a slim browser bar, then the page itself */
+.p-site { position: absolute; inset: 0; display: flex; flex-direction: column; background: #f4f6f5; animation: tune .7s ease both; }
+@keyframes tune { from { opacity: 0; } }
+.s-bar { display: flex; align-items: center; gap: 10px; flex: none; height: 56px; padding: 0 24px; background: #151617; font-size: 22px; }
+.s-bar i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+.s-url { margin-left: 16px; padding: 5px 22px 6px; border-radius: 999px; background: rgba(255, 255, 255, .09); color: rgba(244, 240, 233, .86); }
+.s-bar em { margin-left: auto; font-style: normal; color: var(--accent); }
+.s-page { flex: 1; min-height: 0; }
+.s-page img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.screen:has(.p-site)::after { box-shadow: inset 0 0 0 3px #060606, inset 0 0 46px rgba(0, 0, 0, .2); }   /* a bright page needs less falloff */
+.is-portrait .s-bar { height: 92px; padding: 0 34px; gap: 15px; font-size: 38px; }
+.is-portrait .s-bar i { width: 20px; height: 20px; }
+.is-portrait .s-url { padding: 8px 30px 10px; }
+
 /* the build-in: each piece rises into place, one after the other */
 .rise { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 60ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
@@ -482,7 +496,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- calmer for people who ask for less motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .drift, .rise, .board li, .board li::before, .a-noise i, .a-disc, .a-page > *, .door::before, .frames.deal .print { animation: none; }
+  .drift, .rise, .p-site, .board li, .board li::before, .a-noise i, .a-disc, .a-page > *, .door::before, .frames.deal .print { animation: none; }
   .camera, .btn, .btn svg, .print { transition: none; }
   .shot, .stage, body, .surface, .glow, .veil { transition-duration: .3s; }
 }

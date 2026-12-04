@@ -625,8 +625,14 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       : `<div class="art hello"><div class="a-mono">${esc(initials)}</div><p class="a-label">${esc(SITE.name)}</p></div>`,
   };
 
-  function panelHTML(s) {
+  function panelHTML(s, plain) {
     let i = 0;
+    // a project with a live site shows the site itself, in a slim browser window
+    if (s.site && !plain) return `<div class="p-site">
+        <div class="s-bar"><i></i><i></i><i></i><span class="s-url">${esc(s.site.address)}</span><em>${esc(s.eyebrow)}</em></div>
+        <picture class="s-page"><source media="(max-aspect-ratio: 11/10)" srcset="${esc(s.site.shot)}-narrow.webp">
+          <img src="${esc(s.site.shot)}-wide.webp" alt="The ${esc(s.site.address)} home page. ${esc(s.line)}"></picture>
+      </div>`;
     const art = typeof ART[s.art] === "function" ? ART[s.art](s) : ART[s.art] || "";
     return `<div class="p-copy">
         <p class="p-eyebrow rise" style="--i:${i++}"><i></i>${esc(s.eyebrow)}</p>
@@ -657,6 +663,9 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       r.screen.style.setProperty("--accent", s.accent);
       r.glow.style.setProperty("--accent", s.accent);
       r.panel.innerHTML = panelHTML(s);
+      // if the picture of the site can't be fetched, the screen falls back to the project's own words
+      const pic = $(".s-page img", r.panel);
+      if (pic) pic.addEventListener("error", () => { if (r.cur === s.n) r.panel.innerHTML = panelHTML(s, true); });
       if (scene === r.id) { caption.innerHTML = captionHTML(s); caption.scrollTop = 0; }
       room.classList.remove("is-cutting");
     };

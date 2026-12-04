@@ -19,6 +19,8 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/site.css` | All styling, including the prints on the gallery wall and the panels on the screen. |
 | `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
 | `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). The gallery and the rooms each hold a depth map (`depth.webp`) for the camera's sway. |
+| `assets/sites/` | Pictures of live websites that show on a room's screen (VisionLive today, client sites later). |
+| `tools/shoot_site.js` | Takes those pictures: `node tools/shoot_site.js https://visionlive.app visionlive`. |
 | `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, makes room around the model outside, cuts out the figure and his walk-up clip, prepares the depth maps, and writes the web images. |
 | `tools/sources.json` | Which OpenArt render is used for each room and light. |
 | `tools/room-bible.md` | The prompts used to make each render, so new shots match. |
@@ -31,6 +33,16 @@ Noisefloor, the family hub and the game. Each project has a name, a headline, on
 stats, a color and an optional link, plus the frame it hangs in on the gallery wall. To move
 a project to another room, cut it from one room's list and paste it into another's. Lines
 marked `TODO` are placeholders.
+
+### Showing a live site on a screen
+
+A project that is live on the web can show the site itself on its room's screen, in a slim
+browser window, instead of a headline. VisionLive does this. Take the pictures with
+`node tools/shoot_site.js <address> <name>` (it needs Playwright and Pillow), then add
+`site: { address: "visionlive.app", shot: "assets/sites/visionlive" }` to the project in
+`content.js`. Run the script again whenever the site changes. It is a picture and not the
+live page because sites such as visionlive.app refuse to be embedded in another page. If the
+picture can't be fetched, the screen shows the project's headline and words as usual.
 
 ## Getting around
 
