@@ -101,6 +101,11 @@ window.ROOMS = [
         stats: [["Live", "ETA"], ["One", "shared record"], ["Building", "status"]],
         accent: "#7CCFC4", art: "eta",
         site: { address: "visionlive.app", shot: "assets/sites/visionlive", reel: true },
+        // The product film is ready and waiting for a yes: delete the "site" line above and the screen plays this instead.
+        film: {
+          src: "assets/films/visionlive",
+          lines: [[0.7, "Every ETA current."], [3.9, "Every facility informed."]],
+        },
         link: { label: "Visit visionlive.app", href: "https://visionlive.app" },
         frame: 2, print: "#F3F7F5", ink: "dark", logo: "assets/logos/visionlive.webp",
       },

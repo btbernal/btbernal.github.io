@@ -20,6 +20,9 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
 | `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). The gallery and the rooms each hold a depth map (`depth.webp`) for the camera's sway. |
 | `assets/sites/` | Pictures and highlight reels of live websites that show on a room's screen (VisionLive today, client sites later). |
+| `assets/films/` | Product films that play on a room's screen (Noisefloor today, VisionLive waiting for a yes), each with its last frame and its wordmark. |
+| `assets/logos/` | Project logos that hang on the gallery wall in place of a title. |
+| `tools/frames.js`, `tools/frames/` | Draws the first and last frame each product film was generated between: `node tools/frames.js`. |
 | `tools/shoot_site.js`, `tools/sites.json` | Takes those pictures and records the reels: `node tools/shoot_site.js visionlive`. |
 | `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, makes room around the model outside, cuts out the figure and his walk-up clip, prepares the depth maps, and writes the web images. |
 | `tools/sources.json` | Which OpenArt render is used for each room and light. |
@@ -52,8 +55,37 @@ Run the script again whenever the site changes. These are a picture and a clip, 
 page, because sites such as visionlive.app refuse to be embedded in another page. The reel is
 under 1 MB and is only fetched when that screen is on show. With reduced motion, data saver,
 or a browser that won't play it, the screen shows the picture. If the picture can't be fetched
-either, it shows the project's headline and words as usual. A project with a site on its
-screen gets a short card on computers: its name and the button to the site.
+either, it shows the project's headline and words as usual.
+
+### Playing a product film on a screen
+
+A project can play a short product film on its screen instead: Noisefloor does. The film itself
+has no words. Its lines are laid over it by the page, so they stay sharp and can be changed in
+`content.js`, and it closes on the logo's mark with the wordmark landing under it, holds, dips to
+black and starts over. It plays silent, and the card gets a Sound button for visitors who want
+to hear it.
+
+1. Draw the film's first and last frame (`tools/frames.js` draws the two we have). The last
+   frame is the logo's mark on its own ground.
+2. Generate a clip between the two frames. Ours were made in ElevenLabs with Seedance 2.5,
+   8 seconds, 16:9, 720p, sound on, with a prompt that describes the move from one to the other.
+3. Put three files in `assets/films/`: `name.mp4` (the clip, re-encoded small), `name.webp`
+   (its last frame) and `name-word.webp` (the wordmark alone on a clear background, the same
+   shape as the film, placed where it belongs under the mark).
+4. Add `film: { src: "assets/films/name", lines: [[0.7, "First line."], [4.7, "Second line."]], last: "The line under the wordmark." }`
+   to the project in `content.js`. The number is how many seconds in each line appears.
+
+With reduced motion, data saver, or a browser that won't play it, the screen shows the closing
+card: the mark, the wordmark and the last line. A project that has both `site` and `film` shows
+the site. VisionLive's film is in place that way, so deleting its `site` line switches the
+living room screen over to the film.
+
+### The gallery wall and the cards
+
+A project with a `logo` hangs its logo on the gallery wall in place of its title, on the print
+color you give it (use the ground the logo was made for). On computers every project's card is
+short: its name, and its button if it has a link. Phones keep the words, because the screen
+there is small.
 
 ## Getting around
 
