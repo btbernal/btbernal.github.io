@@ -98,6 +98,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .door:hover::before, .door:focus-visible::before, .room:has(#enter:hover) .door::before, .room:has(#enter:focus-visible) .door::before { opacity: 1; }
 .door:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* the little figure: a patch of the same still with him in it (or the clip of him walking up),
+   feathered at the top and sides so it melts into the picture underneath */
+.guest {
+  position: absolute; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 9%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 9%);
+  mask-composite: intersect;
+}
+.guest > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
+.guest > .on { opacity: 1; }
+.guest video { transition-duration: .25s; }
 @keyframes breathe { from { transform: scale(.9); } to { transform: scale(1.08); } }
 
 /* ---------- gallery: a print in every frame ---------- */
@@ -308,17 +321,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   margin: 0 auto; width: min(1100px, 100% - 44px);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
 }
-/* a little of the sky's own colour behind the words, so clouds never fight them */
-.hero-copy::before {
-  content: ""; position: absolute; inset: -8% -12%; z-index: -1; border-radius: 50%;
-  background: radial-gradient(closest-side, var(--wall), transparent); opacity: .5;
-  transition: background 2.4s ease;
-}
 .hero-eyebrow { font-size: 17px; color: var(--fg); opacity: .8; }
 .hero h1 { margin-top: 8px; font-size: clamp(38px, min(5.7vw, 9.4vh), 90px); font-weight: 400; line-height: 1; letter-spacing: -.035em; text-wrap: balance; transition: color 2.4s ease; }
 .hero-line { margin-top: clamp(12px, 2vh, 20px); max-width: 33em; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.45; text-wrap: pretty; transition: color 2.4s ease; }
 .hero-actions { position: absolute; left: 0; right: 0; bottom: max(30px, 5vh, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px; }
 .hero-actions > * { pointer-events: auto; }
+/* a short, wide window: the roof comes up close under the words, so they take less room */
+@media (max-height: 680px) { .room:not(.is-portrait) .hero-eyebrow { display: none; } .hero-copy { min-height: 0; } }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;

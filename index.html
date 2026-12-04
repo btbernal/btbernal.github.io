@@ -21,14 +21,14 @@
     var light = h < 5.75 || h >= 20.5 ? "night" : h < 8 || h >= 17.5 ? "dusk" : "day";
     var at = decodeURIComponent(location.hash.slice(1));
     var scene = !at || at === "outside" ? "outside" : at === "gallery" ? "gallery" : "room";
-    var wide = { outside: 170, gallery: 190 }[scene];
+    var wide = { outside: [212, 230, ", assets/rooms/outside/" + light + "-2880.avif 2880w"], gallery: [190, 180, ""] }[scene];
     document.documentElement.dataset.light = light;
     document.documentElement.dataset.scene = scene;
     if (!wide) return;   // a link straight into a room: room.js knows which picture that is
     var l = document.createElement("link");
     l.rel = "preload"; l.as = "image"; l.type = "image/avif";
-    l.imageSrcset = "assets/rooms/" + scene + "/" + light + "-1280.avif 1280w, assets/rooms/" + scene + "/" + light + "-1920.avif 1920w";
-    l.imageSizes = "(max-aspect-ratio: 11/10) " + wide + "vw, max(100vw, 178vh)";
+    l.imageSrcset = "assets/rooms/" + scene + "/" + light + "-1280.avif 1280w, assets/rooms/" + scene + "/" + light + "-1920.avif 1920w" + wide[2];
+    l.imageSizes = "(max-aspect-ratio: 11/10) " + wide[0] + "vw, max(100vw, " + wide[1] + "vh)";
     document.head.appendChild(l);
   })();
 </script>

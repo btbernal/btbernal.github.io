@@ -6,16 +6,18 @@ For each room in tools/sources.json:
   2. find the four corners of the dark wall screen (or, for the gallery, each blank print) in every shot
   3. line every shot up with the room's base shot, so lighting states cross-fade cleanly
      (a shot with no screen or prints, like the outside of the house, is lined up by its edges)
-  4. outside the house, tint the windows, so nobody reads a different room through the glass
+  4. outside the house (a model on a plain backdrop), make room around the model for the headline, and cut out
+     the little figure at the door and the clip of him walking up (the clip needs ffmpeg)
   5. write AVIF and WebP at 1920 and 1280 wide (or the room's own "widths") into assets/rooms/<room>/
   6. write the screen corners (as fractions of the image) into assets/rooms.js
 
-Run:  python3 tools/build_assets.py
+Run:  python3 tools/build_assets.py            (every room)
+      python3 tools/build_assets.py outside    (just the rooms named)
 Needs: Pillow 11.3+ (AVIF built in) and numpy.
 """
-import json, pathlib, urllib.request
+import hashlib, json, pathlib, shutil, subprocess, sys, urllib.request
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "renders-src"
@@ -155,66 +157,55 @@ def align_edges(im, base):
     return out, max(abs(v) for v in edge_shift(out, base))
 
 
-def gauss(a, sigma):
-    """Gaussian blur of a 2D or 3D float array, edges held."""
-    r = int(3 * sigma)
-    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
-    k /= k.sum()
-    for ax in (0, 1):
-        pad = [(0, 0)] * a.ndim
-        pad[ax] = (r, r)
-        a = np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), ax, np.pad(a, pad, "edge"))
-    return a
+def extend(im, k, aspect):
+    """Make room around a model shot on a plain backdrop: shrink it toward the bottom centre of a
+    wider canvas (as tall as the shot, `aspect` times as wide) and carry the backdrop on above it
+    and out to both sides. Returns the new image and where the shrunken shot's corner landed."""
+    W, H = im.size
+    r = im.resize((round(W * k), round(H * k)), Image.LANCZOS)
+    rw, rh = r.size
+    Wc = round(H * aspect)
+    x0, y0 = (Wc - rw) // 2, H - rh
+    # above: the rows just under the top edge, carried upward and smoothed
+    top = r.crop((0, 6, rw, 14)).resize((rw, 1), Image.BOX).resize((rw, y0 + 14), Image.BILINEAR)
+    mid = Image.new("RGB", (rw, H))
+    mid.paste(top.filter(ImageFilter.GaussianBlur(24)), (0, 0))
+    mid.paste(r.crop((0, 14, rw, rh)), (0, y0 + 14))
+    # sides: the outer strip (clear of the model) stretched outward, so the backdrop and the lawn's edge carry on
+    s = int(0.065 * rw)
+    out = Image.new("RGB", (Wc, H))
+    out.paste(mid, (x0, 0))
+    out.paste(mid.crop((4, 0, s, H)).resize((x0 + s, H), Image.BICUBIC), (0, 0))
+    out.paste(mid.crop((rw - s, 0, rw - 4, H)).resize((Wc - x0 - rw + s, H), Image.BICUBIC), (x0 + rw - s, 0))
+    return out, (x0, y0)
 
 
-def glaze(im, ref, spec):
-    """Tint the windows of the house, so the rooms behind the glass read as a soft glow, not as furniture.
-    Each pane (x0, y0, x1, y1 as fractions) is smoothed and toned bronze; its steel bars are found in
-    `ref` (the shot where the lit rooms make them stand out) and kept sharp. `leave` boxes are skipped
-    (plants in front of the glass), and inside `front` boxes anything dark stays (a branch across a pane)."""
-    a = np.asarray(im, dtype=np.float32).copy()
-    lum = np.asarray(ref.convert("L"), dtype=np.float32)
-    H, W = lum.shape
-    px = lambda b: (int(b[0] * W), int(b[1] * H), int(b[2] * W), int(b[3] * H))
-    sky = a[int(H * .02):int(H * .06), int(W * .3):int(W * .7)].reshape(-1, 3).mean(0)
-    shine = 0.06 + 0.2 * sky.mean() / 255            # a brighter sky reflects more
-    tint = np.array(spec.get("tint", [0.86, 0.8, 0.72]), dtype=np.float32)
-    sigma = spec.get("blur", 0.0095) * W
+def fetch(url, p):
+    """Download a render once. The file's name carries a few characters of its address, so swapping
+    a render in sources.json fetches the new one and never reuses the old one's file."""
+    p = p.with_name(f"{p.stem}-{hashlib.sha1(url.encode()).hexdigest()[:8]}{p.suffix}")
+    if not p.exists():
+        print("downloading", p.name)
+        req = urllib.request.Request(url, headers={"User-Agent": "curl/8"})  # the CDN refuses Python's default agent
+        p.write_bytes(urllib.request.urlopen(req).read())
+    return p
 
-    near = lum / (gauss(lum, 0.005 * W) + 1)         # how dark a pixel is next to what surrounds it
 
-    for pane in spec["panes"]:
-        x0, y0, x1, y1 = px(pane)
-        m = int(2 * sigma)                           # work on a margin, so the blur has neighbours
-        X0, Y0, X1, Y1 = max(x0 - m, 0), max(y0 - m, 0), min(x1 + m, W), min(y1 + m, H)
-        dark = (near[Y0:Y1, X0:X1] < 0.6) | (lum[Y0:Y1, X0:X1] < 40)
-        inside = np.zeros(dark.shape, dtype=np.float32)
-        inside[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0] = 1
-        # a frame bar is a dark line that crosses the whole pane; nothing inside the room does that
-        d = dark[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0]
-        cols, rows = d.mean(0) > 0.62, d.mean(1) > 0.62
-        frame = np.zeros(dark.shape, dtype=bool)
-        frame[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0] = cols[None, :] | rows[:, None]
-        keep = gauss(frame.astype(np.float32), 0.8) * 2.2         # frames, with a soft shoulder
-        for b in spec.get("front", []):
-            fx0, fy0, fx1, fy1 = px(b)
-            z = np.zeros(dark.shape, dtype=np.float32)
-            z[max(fy0 - Y0, 0):max(fy1 - Y0, 0), max(fx0 - X0, 0):max(fx1 - X0, 0)] = 1
-            keep += gauss(z, 6) * gauss((lum[Y0:Y1, X0:X1] < 105).astype(np.float32), 1) * 1.6
-        hole = np.ones(dark.shape, dtype=np.float32)
-        for b in spec.get("leave", []):
-            lx0, ly0, lx1, ly1 = px(b)
-            hole[max(ly0 - Y0, 0):max(ly1 - Y0, 0), max(lx0 - X0, 0):max(lx1 - X0, 0)] = 0
-        glass = gauss(inside, 1) * gauss(hole, 5) * (1 - np.clip(keep, 0, 1))
-        # smooth what is behind the glass, reading only from glass (not from frames or the stone around it)
-        w = inside * (1 - np.clip(gauss(frame.astype(np.float32), 1.5) * 3, 0, 1)) + 1e-4
-        region = a[Y0:Y1, X0:X1]
-        soft = 0.72 * gauss(region * w[..., None], sigma) / gauss(w, sigma)[..., None] \
-            + 0.28 * gauss(region * w[..., None], sigma / 3.5) / gauss(w, sigma / 3.5)[..., None]
-        ramp = np.clip(1 - (np.arange(Y0, Y1) - y0) / (0.7 * (y1 - y0)), 0, 1)[:, None, None] * shine
-        toned = soft * tint * (1 - ramp) + sky * ramp
-        a[Y0:Y1, X0:X1] = region + (toned - region) * glass[..., None]
-    return Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8))
+def walk_clip(clip, dest, box, size, end):
+    """Cut the part of a walk-up clip that sits over `box` (fractions of the render it was made
+    from) into a small silent video. The clip is the render letterboxed to 16:9."""
+    W0, H0 = size
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                            "-of", "csv=p=0", str(clip)], capture_output=True, text=True, check=True).stdout.strip().split(",")
+    cw, ch = int(probe[0]), int(probe[1])
+    sc = cw / W0
+    bar = (ch - H0 * sc) / 2                 # black bars above and below the picture
+    x, y = box[0] * W0 * sc, box[1] * H0 * sc + bar
+    w, h = (box[2] - box[0]) * W0 * sc, (box[3] - box[1]) * H0 * sc
+    even = lambda v: int(round(v / 2)) * 2
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(clip), "-t", str(end), "-an",
+                    "-vf", f"crop={even(w)}:{even(h)}:{round(x)}:{round(y)}", "-c:v", "libx264", "-crf", "24",
+                    "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dest)], check=True)
 
 
 def main():
@@ -222,15 +213,16 @@ def main():
     SRC.mkdir(exist_ok=True)
     Image.MAX_IMAGE_PIXELS = None            # the kitchen renders are 4K
     out = {}
+    only = sys.argv[1:]                      # room names: rebuild just those, and keep the rest as they are
+    js = ROOT / "assets/rooms.js"
+    if only:
+        out = json.loads(js.read_text().split("window.ROOM_SHOTS = ", 1)[1].rstrip().rstrip(";"))
     for room, spec in rooms.items():
+        if only and room not in only:
+            continue
         shots = {}
         for state, url in spec["shots"].items():
-            p = SRC / f"{room}-{state}.png"
-            if not p.exists():
-                print("downloading", p.name)
-                req = urllib.request.Request(url, headers={"User-Agent": "curl/8"})  # the CDN refuses Python's default agent
-                p.write_bytes(urllib.request.urlopen(req).read())
-            shots[state] = Image.open(p).convert("RGB")
+            shots[state] = Image.open(fetch(url, SRC / f"{room}-{state}.png")).convert("RGB")
         base = shots[spec["base"]]
         seeds = spec.get("frames")           # a gallery wall: blank prints instead of a screen
         hand = spec.get("screen_box")        # a screen measured by hand (x0, y0, x1, y1): shots are lined up by their edges
@@ -256,17 +248,23 @@ def main():
                 im, err = align_edges(im, base)
             shots[state] = im
             print(f"{room}/{state}: aligned, within {err:.1f}px of base")
-        if "glass" in spec:                  # tinted windows on the outside of the house
-            ref = shots[spec["glass"]["ref"]]
-            shots = {state: glaze(im, ref, spec["glass"]) for state, im in shots.items()}
+        # the little figure at the front door: the same shot with him in it, one for each light
+        fig = spec.get("figure")
+        figs = {}
+        for state, url in (fig or {}).get("shots", {}).items():
+            # an edit of the empty shot, so it already sits on it pixel for pixel (and he would throw the edge matching off)
+            figs[state] = Image.open(fetch(url, SRC / f"{room}-figure-{state}.png")).convert("RGB").resize(base.size, Image.LANCZOS)
         # An edited shot comes back a few pixels short at the top and bottom once it is lined up,
         # so every state loses the same thin margin and no dark strip shows at the edge.
         W0, H0 = base.size
         T = round(TRIM * W0 / 2304)
         widths = spec.get("widths", WIDTHS)
+        ext = spec.get("extend")             # a model on a backdrop, with room made around it
+        trim = lambda im: im.crop((T, T, W0 - T, H0 - T))
+        finish = lambda im: extend(trim(im), ext["k"], ext["aspect"])[0] if ext else trim(im)
         walls = {}
         for state, im in shots.items():
-            im = im.crop((T, T, W0 - T, H0 - T))
+            im = finish(im)
             walls[state] = wall_color(im)
             for w in widths:
                 r = im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
@@ -278,12 +276,37 @@ def main():
         fy = lambda y: round((y - T) / H, 5)
         box = lambda d: [fx(d[0] * W0), fy(d[1] * H0), fx(d[2] * W0), fy(d[3] * H0)]
         out[room] = {"aspect": round(W / H, 5), "states": [s for s in ("day", "dusk", "night") if s in shots], "wall": walls}
+        if ext:                                          # the shot was shrunk onto a wider canvas: follow it there
+            k = ext["k"]
+            (ex, ey), rw = extend(trim(base), k, ext["aspect"])[1], round(W * k)
+            Wc = round(H * ext["aspect"])
+            fx = lambda x: round((ex + (x - T) * k) / Wc, 5)
+            fy = lambda y: round((ey + (y - T) * k) / H, 5)
+            out[room]["aspect"] = round(Wc / H, 5)
+            out[room]["fit"] = round(ext["span"] * rw / Wc, 4)   # the share of the still's width a phone shows
         if list(widths) != list(WIDTHS):
             out[room]["widths"] = sorted(widths)
         if "door" in spec:                               # measured by hand, as fractions of the full render
             out[room]["door"] = box(spec["door"])
         if "roofline" in spec:
             out[room]["roofline"] = fy(spec["roofline"] * H0)
+        if fig:
+            # him at the door as a small picture, and (where there is a clip) walking up as a small video
+            rb = fig["box"]                              # of the render; kept inside the trimmed part of it
+            rb = [max(rb[0], T / W0), max(rb[1], T / H0), min(rb[2], 1 - T / W0), min(rb[3], 1 - T / H0)]
+            b = [min(1.0, v) for v in box(rb)]
+            for state, im in figs.items():
+                im = finish(im)
+                crop = im.crop((round(b[0] * im.width), round(b[1] * im.height), round(b[2] * im.width), round(b[3] * im.height)))
+                crop.save(dest / f"figure-{state}.webp", quality=84, method=6)
+            walks = []
+            for state, w in fig.get("walk", {}).items():
+                if not shutil.which("ffmpeg"):
+                    print("ffmpeg not found: skipping the walk-up clip")
+                    break
+                walk_clip(fetch(w["clip"], SRC / f"{room}-walk-{state}.mp4"), dest / f"walk-{state}.mp4", rb, (W0, H0), w["end"])
+                walks.append(state)
+            out[room]["figure"] = {"box": b, "states": sorted(figs), "walk": walks}
         if "view" in spec:                               # the part of the still the room opens on
             out[room]["view"] = [max(0, v) if i < 2 else min(1, v) for i, v in enumerate(box(spec["view"]))]
         if seeds:
@@ -296,7 +319,8 @@ def main():
         if "screen_cut" in spec:                         # something hanging in front of the screen: the outline to cut out of it
             out[room]["cut"] = [[fx(x * W0), fy(y * H0)] for x, y in spec["screen_cut"]]
         print(room, out[room])
-    (ROOT / "assets/rooms.js").write_text(
+    out = {room: out[room] for room in rooms if room in out}
+    js.write_text(
         "/* Written by tools/build_assets.py. Positions are fractions of the image. screen: TL, TR, BR, BL. frames, door and view: x0, y0, x1, y1. cut: an outline. */\n"
         "window.ROOM_SHOTS = " + json.dumps(out, indent=2) + ";\n")
 

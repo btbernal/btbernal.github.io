@@ -117,11 +117,11 @@
     room.classList.toggle("is-portrait", portrait);
     let W, H, f;
 
-    // Outside. Wide: fill the window, and let any crop come off the sky. Phones: the middle of
-    // the house across the width, sky and words above it, the way in on a sheet below.
+    // Outside. Wide: fill the window, and let any crop come off the backdrop. Phones: the house
+    // across the width, backdrop and words above it, the way in on a sheet below.
     f = [mid(DOOR[0], DOOR[2]), mid(DOOR[1], DOOR[3])];
     if (portrait) {
-      W = vw / 0.6; H = W / SHOTS.outside.aspect;
+      W = vw / SHOTS.outside.fit; H = W / SHOTS.outside.aspect;
       place("outside", W, vw / 2 - W * f[0], vh - ACTIONS + 20 - H, f, vh - ACTIONS);
     } else {
       W = cover("outside"); H = W / SHOTS.outside.aspect;
@@ -209,11 +209,12 @@
 
   const shots = {};
   SCENES.forEach(sc => (shots[sc] = {}));
+  let showGuest = () => {};   // the little figure outside, set up with the landing below
   // how wide a still runs: on an upright phone, and in a wide window
   function sizesFor(sc) {
     const r = R[sc], v = r ? r.view : [0, 0, 1, 1];
-    const tall = r ? Math.round(92 / (r.x1 - r.x0)) : sc === "outside" ? 170 : 190;
-    return `(max-aspect-ratio: 11/10) ${tall}vw, max(${Math.round(100 / (v[2] - v[0]))}vw, ${Math.round(178 / (v[3] - v[1]))}vh)`;
+    const tall = r ? Math.round(92 / (r.x1 - r.x0)) : sc === "outside" ? Math.round(100 / SHOTS.outside.fit) : 190;
+    return `(max-aspect-ratio: 11/10) ${tall}vw, max(${Math.round(100 / (v[2] - v[0]))}vw, ${Math.round((100 * SHOTS[sc].aspect) / (v[3] - v[1]))}vh)`;
   }
   let lightMode = "auto", light = root.dataset.light || lightAt(new Date()), layer = 1;
 
@@ -253,6 +254,7 @@
       }
       stages[sc].classList.add("lit");
       if (sc === scene) paintLight();
+      if (sc === "outside" && scene === sc) showGuest(state);
     });
   }
 
@@ -377,6 +379,43 @@
   $("#enter").addEventListener("click", () => nav("gallery", { focus: centre(door) }));
   shortcut.addEventListener("click", () => nav(O.shortcut.to, { focus: centre(door) }));
   $("#home").addEventListener("click", e => { e.preventDefault(); if (scene !== "outside") nav("outside"); });
+
+  // The little figure at the front door. The first time the landing shows he walks up the path
+  // (a short clip, where there is one for this light); after that he just stands there waving.
+  const G = SHOTS.outside.figure;
+  if (G) {
+    const guest = document.createElement("div"), b = G.box, pics = {};
+    guest.className = "guest";
+    guest.setAttribute("aria-hidden", "true");
+    guest.style.cssText = `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%`;
+    stages.outside.insertBefore(guest, door);
+    let walked = reduced, clip;
+    const stand = state => {
+      if (!G.states.includes(state)) state = G.states[0];
+      let img = pics[state];
+      if (!img) {
+        img = pics[state] = new Image();
+        img.alt = ""; img.src = `assets/rooms/outside/figure-${state}.webp`;
+        guest.appendChild(img);
+      }
+      const on = () => { for (const k in pics) pics[k].classList.toggle("on", k === state); if (clip) { clip.pause(); clip.classList.remove("on"); } };
+      img.decode ? img.decode().then(on, on) : on();
+    };
+    showGuest = state => {
+      if (walked || !G.walk.includes(state)) return stand(state);
+      walked = true;
+      clip = document.createElement("video");
+      clip.muted = true; clip.playsInline = true; clip.preload = "auto";
+      clip.setAttribute("muted", ""); clip.setAttribute("playsinline", "");
+      clip.src = `assets/rooms/outside/walk-${state}.mp4`;
+      guest.appendChild(clip);
+      const fail = () => stand(light);
+      clip.addEventListener("playing", () => { clip.classList.add("on"); for (const k in pics) pics[k].classList.remove("on"); }, { once: true });
+      clip.addEventListener("error", fail);
+      // give the page a beat to settle, then send him up the path
+      setTimeout(() => { if (scene === "outside" && light === state) clip.play().catch(fail); else fail(); }, 700);
+    };
+  }
 
   /* ---------- gallery: one frame per project ---------- */
 

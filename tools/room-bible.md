@@ -35,38 +35,53 @@ design. No text, no logos, no people."
 
 ## Outside of the house (the landing)
 
-The dusk shot is the base here, because it is the one people remember. Day and night are
-Nano Banana Pro edits of it. The front door sits in the exact center, and the top two
-fifths are open sky for the headline.
+A photoreal house read as "selling houses", so the landing is a handmade clay model of the
+house with its front wall off, on a plain paper backdrop: sky blue by day, sunset at dusk,
+navy at night. All of it is Nano Banana Pro (image to image, 16:9, 2K). The day shot is the
+base. It started from a cutaway render of the house and was redrawn as a clay film set, then
+pulled back once ("Zoom out. Show the exact same miniature cutaway house model ... with the
+camera pulled much further back").
 
-**Dusk** (GPT Image 2.6 Sunburst, 16:9, 2K, quality high)
+**Day** (the redraw)
 
-> Photorealistic architectural exterior photograph of a custom modern Texas Hill Country home at sunset, straight-on front elevation from the front yard, eye level, 35mm lens, perfectly level horizon, symmetrical composition with the front door exactly in the horizontal center of the image. The house sits in the lower 55 percent of the frame and the whole house is visible with space on both sides; the upper 45 percent is open sky. The house: one and a half stories, hand-cut white and cream Texas limestone walls, steep dark charcoal standing-seam metal roof with three clean gables, matte black trim, gutters and window frames. In the center a tall gabled entry with a wide pair of full-height black steel and glass front doors glowing warm from inside, under a simple black steel canopy. To the left of the entry a double-height great room with a tall wall of black-framed floor-to-ceiling windows, warm light and a hint of white walls and pale oak inside. To the right a lower wing with large black-framed windows glowing warm 2700K and a small covered porch with two chairs. Every window is lit from inside. A straight path of large pale limestone pavers runs from the bottom center of the image directly to the front doors, with low warm path lights. Native landscaping: clipped green lawn, agave, ornamental grasses, a few limestone boulders, low boxwood. Mature live oak trees frame the far left and far right edges, slightly dark. Sky: dramatic but soft Texas sunset, broad smooth clouds in peach, apricot and soft rose over a pale blue-gray, calm and uncluttered near the top, sun already below the horizon behind the house. Soft even dusk light on the stone with gentle warm bounce, rich detail in the stone and roof. Premium custom home builder photography, magazine quality, natural color, no HDR look, no lens flare. No people, no cars, no text, no signs, no logos, no watermark.
+> Redraw the architectural cutaway house model from the reference image as a handcrafted stop-motion miniature film set, keeping the same house and the same rooms in the same places: on the left the tall double-height living room with the gallery wall of black and walnut picture frames, cream sectional sofa, chunky wood coffee table and small olive tree; in the centre the entry with black steel and glass double front doors set in a white limestone wall; on the lower right the kitchen with light oak cabinets, a dark bronze range hood, a marble island with five cream stools, two bronze dome pendants and a matte black wall screen; on the upper right the dark charcoal music lounge with an amber ceiling cove light, a matte black wall screen, three electric guitars on the wall and an olive green velvet sofa; white limestone block end walls and a charcoal standing-seam metal roof. Style: everything looks hand-made at small scale, like a premium claymation film set, sculpted clay and painted wood with soft slightly rounded edges, subtle fingerprints and tool marks, matte surfaces, rich but tasteful color. In front of the central entry a small pale limestone front porch with two wide low steps, and a short straight path of pale limestone pavers running toward the camera across a strip of green clay lawn, with two agaves, ornamental grass, a boxwood and a small sculpted live oak at each end of the base. The porch, steps and path are completely empty. The front doors are closed, with warm light behind the glass. Backdrop: a seamless soft sky-blue paper sweep, with a matching pale blue-gray floor; soft bright daylight from the upper left. No text, no logos, no watermark.
 
-Start the day and night edits with: "The exact same house as the reference image: identical
-camera position, lens and framing, identical architecture, limestone walls, metal roof,
-windows, doors, lanterns, planters, plants, boulders, trees, lawn and paver path, every edge
-in the same place, and the same material colors. Only the lighting changes:"
+Start the dusk and night edits with: "The exact same image as the reference: identical camera
+position and framing, identical miniature cutaway house model, rooms, furniture, picture
+frames, plants, trees, lawn and paver path, every edge in the same place, and the same
+material colors. The porch, steps and path stay completely empty: no people, no figures. Only
+the lighting changes:"
 
-**Day**
+**Dusk**
 
-> it is a clear late morning. The sky is a soft clear blue with a few thin high white clouds, calm and uncluttered near the top. Bright, soft natural daylight falls on the limestone with gentle shadows under the roof overhangs and canopy, and the lawn is fresh green. The interior lights are off, so the windows and glass front doors look naturally darker, with soft reflections of sky and trees and only a faint hint of the rooms inside. The wall lanterns and path lights are off.
+> it is early dusk, a few minutes after sunset. The seamless paper backdrop is now a soft sunset gradient, warm peach and apricot low near the horizon fading up through soft rose to a dusty lavender blue at the top, plain and uncluttered, and the floor picks up a soft warm tint. The daylight is low, soft and gently warm, with no hard shadows. The lights inside the house are on with a warm 2700K glow, and a small warm porch light is on. The model is slightly dimmer than in daytime but all its colors still read clearly.
 
 **Night**
 
-> it is night, around 9pm. The sky is a deep dark blue with a few faint stars and a slightly lighter blue glow low on the horizon, no moon, no clouds lit orange. Every window and the glass front doors glow warm 2700K from inside, exactly as in the reference. The wall lanterns and path lights are on and cast small warm pools of light on the stone and on the paver path. The limestone walls are softly lit by low warm landscape lights, the roof and the oak trees are dark silhouettes against the sky, and the lawn is dark.
+> it is night, around 9pm. The seamless paper backdrop is now a deep midnight navy blue, a little lighter and softer blue low near the horizon, plain and uncluttered, and the floor and lawn fall into soft cool shadow. Every room of the house is lit warmly from inside at 2700K, and the glass front doors glow warm. A small warm porch light shines on the porch and the steps, and warm light spills from the rooms onto the front of the lawn and the path.
+
+### The figure at the door
+
+A second render for each light, the same shot with one thing added. The day one is an edit of
+the empty day shot; dusk and night are light edits of the day one, so he stays the same.
+
+> Add exactly one thing: a small handmade clay stop-motion puppet of a friendly man standing on the limestone front porch, just to the right of the closed glass front doors and not covering them ... He faces the camera with his body turned a little toward the doors, his right arm raised high in a friendly wave and his left hand held out toward the front doors, inviting people in.
+
+The figure is a stand-in until he is sculpted to look like Brian.
+
+### The walk-up clip
+
+Veo 3.1 (image to video, fast, 6 seconds, 1080p, no audio), with the empty day shot as the
+start frame and the figure shot as the end frame. He lowers his arms in the last half second,
+so the clip is cut at 5.45 seconds (`end` in `tools/sources.json`).
+
+> Stop-motion claymation, locked-off static camera on a tripod, no camera movement, no zoom, no cuts. The miniature cutaway house set stays perfectly still and unchanged the whole time. A small clay puppet man in a charcoal sweater, dark jeans and white sneakers walks in from the bottom edge of the frame, strolling up the pale stone paver path toward the front doors with a cheerful bouncy stop-motion walk, seen from behind. When he reaches the porch steps just right of the glass front doors he stops, turns around to face the camera, smiles, raises his right arm in a big friendly wave and holds his left hand out toward the doors to invite the viewer in. He ends exactly in the pose of the final frame and holds still.
 
 ## Gallery wall
 
 The day shot is the base (GPT Image 2.6 Sunburst). Dusk and night are Nano Banana Pro edits
 with the shared light wording above. Every frame holds a plain pale gray blank print, which
 is what the site finds and covers with a project's print.
-
-## Outside windows
-
-Asking the image model to tint the glass changed nothing, so the tint is done by
-`tools/build_assets.py` (`glass` in `tools/sources.json`): each pane is smoothed and toned
-bronze, and the steel bars are kept sharp. The rooms behind the glass read as a warm glow.
 
 ## Kitchen (client sites)
 

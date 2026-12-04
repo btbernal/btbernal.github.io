@@ -1,24 +1,46 @@
 /* Written by tools/build_assets.py. Positions are fractions of the image. screen: TL, TR, BR, BL. frames, door and view: x0, y0, x1, y1. cut: an outline. */
 window.ROOM_SHOTS = {
   "outside": {
-    "aspect": 1.78997,
+    "aspect": 2.30026,
     "states": [
       "day",
       "dusk",
       "night"
     ],
     "wall": {
-      "day": "#92b1dc",
-      "dusk": "#9ea1b8",
-      "night": "#022c58"
+      "day": "#accee1",
+      "dusk": "#8b95b9",
+      "night": "#022655"
     },
-    "door": [
-      0.45057,
-      0.63813,
-      0.54539,
-      0.83619
+    "fit": 0.4711,
+    "widths": [
+      1280,
+      1920,
+      2880
     ],
-    "roofline": 0.39843
+    "door": [
+      0.47307,
+      0.67418,
+      0.52781,
+      0.81245
+    ],
+    "roofline": 0.37252,
+    "figure": {
+      "box": [
+        0.40123,
+        0.61024,
+        0.59255,
+        1.0
+      ],
+      "states": [
+        "day",
+        "dusk",
+        "night"
+      ],
+      "walk": [
+        "day"
+      ]
+    }
   },
   "living": {
     "aspect": 1.78997,

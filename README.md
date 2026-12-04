@@ -1,9 +1,11 @@
 # portfolio-site
 
-Brian's portfolio: a house you walk through. You land outside the house, step through the
-front door to a gallery wall with one frame per project, and each frame takes you to the
-room that project lives in. Every scene is a rendered still with real, live web content laid
-over it, and the light follows the visitor's own clock (day, dusk, night).
+Brian's portfolio: a house you walk through. You land in front of a little clay model of the
+house with its front wall off, so every room shows at a glance, and a small clay figure walks
+up the path and waves you in. Through the front door is a gallery wall with one frame per
+project, and each frame takes you to the room that project lives in. Every scene is a
+rendered still with real, live web content laid over it, and the light follows the visitor's
+own clock (day, dusk, night).
 
 Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub Pages.
 
@@ -16,8 +18,8 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/room.js` | Fits each scene to the window, walks between them, maps each room's panel onto its screen, runs the lighting. |
 | `assets/site.css` | All styling, including the prints on the gallery wall and the panels on the screen. |
 | `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
-| `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. |
-| `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, tints the outside windows and writes the web images. |
+| `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). |
+| `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, makes room around the model outside, cuts out the figure and his walk-up clip, and writes the web images. |
 | `tools/sources.json` | Which OpenArt render is used for each room and light. |
 | `tools/room-bible.md` | The prompts used to make each render, so new shots match. |
 
@@ -55,15 +57,22 @@ Then open http://localhost:8000.
 
 1. Make the new render in OpenArt (prompts are in `tools/room-bible.md`).
 2. Put its image address in `tools/sources.json`.
-3. Run `python3 tools/build_assets.py` (needs Pillow 11.3 or newer, and numpy).
+3. Run `python3 tools/build_assets.py` (needs Pillow 11.3 or newer and numpy, plus ffmpeg for
+   the walk-up clip). Add room names to rebuild only those: `python3 tools/build_assets.py outside`.
 
 The script measures the living room screen and the gallery frames for you, so the panel and
 the prints land on them without hand-tuning. A few spots are measured by hand in
 `tools/sources.json`: the front door (`door`), the kitchen and creative room screens
 (`screen_box`), the pendant light that hangs in front of the kitchen screen (`screen_cut`),
-the part of the kitchen the room opens on (`view`), and the window panes on the outside of
-the house (`glass`). The outside windows are tinted by the script, so the rooms behind the
-glass read as a soft glow and never as a room that doesn't match the one you walk into.
+the part of the kitchen the room opens on (`view`), and the patch of the outside still the
+figure walks through (`figure.box`).
+
+The outside render fills its frame, so the script shrinks it and carries its plain backdrop on
+above and to the sides (`extend`), which leaves room for the headline and keeps the whole
+house in view on wide and short windows. The figure is never baked into the big still: the
+script cuts the patch around him out of a second render, and the same patch out of the
+walk-up clip, and the page lays that small picture or video over the empty set. Visitors who
+ask for reduced motion, and lights that have no clip yet, get him standing at the door.
 
 ## Light
 
@@ -78,7 +87,7 @@ Visitors can also pick a light by hand with the control at the top right.
 ## Roadmap
 
 - [x] M1: living room with a live screen, three walls of projects, day, dusk and night, desktop and phone
-- [x] Entry: the outside of the house as the landing, and the gallery wall just inside
+- [x] Entry: the outside of the house as the landing (a clay cutaway model with a figure who walks up), and the gallery wall just inside
 - [ ] M2: camera drift video with the panel riding the move, and a second angle
 - [ ] M3: asset pipeline for videos and portrait renders for phones
 - [x] M4: kitchen (sites for local businesses) and creative room (songs, Noisefloor, family hub)
