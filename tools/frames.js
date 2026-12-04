@@ -21,7 +21,8 @@ const nfEnd = `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><defs><fi
     <circle cx="144" cy="74" r="9" fill="#f6f7f8"/>
   </g></svg>`;
 
-// VisionLive: a dark street map with four vans' routes running in to one facility, then the mark alone.
+// VisionLive: a dark street map with four vans' routes running in to one facility, then the mark alone,
+// placed where it sits in the brand kit's stacked logo (drawn at 1.6 and centred) so the wordmark can land under it.
 // The ground is #141917, the color the brand kit gives for the on-dark logo.
 let streets = '';
 for (let i = -6; i <= 26; i++) {
@@ -37,7 +38,7 @@ for (const [x, y, turn] of [[330, 220, 660], [1540, 220, 1320], [1540, 990, 1320
 }
 const vlStart = `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#141917"/><g transform="rotate(-14 960 540)">${streets}${pts}</g></svg>`;
 const vlEnd = `<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none"><rect width="1920" height="1080" fill="#141917"/>
-  <g transform="translate(960 480) scale(2.3) translate(-129 -129)">
+  <g transform="translate(755.2 168.8) scale(1.6)">
     <circle cx="129" cy="132" r="11" fill="#14a89a"/>
     <path opacity="0.8" d="M55.102 113.105C58.0853 95.7768 66.9847 80.0193 80.2836 68.5171C93.5826 57.015 110.458 50.4799 128.035 50.0254C145.613 49.5709 162.804 55.2251 176.679 66.0245C190.555 76.824 200.257 92.1006 204.132 109.251C208.006 126.402 205.815 144.366 197.93 160.082C190.045 175.798 176.954 188.293 160.889 195.44C144.824 202.586 126.778 203.941 109.826 199.273C92.8735 194.606 78.0641 184.205 67.9209 169.843" stroke="#14a89a" stroke-width="18" stroke-linecap="round"/>
     <path d="M32.6681 68.6231C44.722 49.331 62.318 34.1262 83.1542 24.9975C103.991 15.8689 127.097 13.2415 149.451 17.4592C171.805 21.6768 192.365 32.543 208.442 48.6364C224.52 64.7297 235.366 85.3009 239.561 107.659C243.757 130.017 241.107 153.121 231.958 173.948C222.808 194.775 207.586 212.356 188.282 224.391C168.978 236.426 146.491 242.354 123.763 241.401C101.035 240.447 79.1236 232.656 60.8955 219.046" stroke="#14a89a" stroke-width="19" stroke-linecap="round"/>
