@@ -13,6 +13,7 @@ For each room in tools/sources.json:
 
 Run:  python3 tools/build_assets.py            (every room)
       python3 tools/build_assets.py outside    (just the rooms named)
+      python3 tools/build_assets.py --depth    (only remake the depth maps, for every room or the rooms named)
 Needs: Pillow 11.3+ (AVIF built in) and numpy.
 """
 import hashlib, json, pathlib, shutil, subprocess, sys, urllib.request
@@ -208,10 +209,44 @@ def walk_clip(clip, dest, box, size, end):
                     "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dest)], check=True)
 
 
-def depth_map(src, dest, size, T, around, width=1024):
+def slide(a, k, pick):
+    """The smallest (np.minimum) or largest (np.maximum) value in a k by k square around each pixel."""
+    r = k // 2
+    for axis in (0, 1):
+        p = np.pad(a, [(r, r) if i == axis else (0, 0) for i in (0, 1)], mode="edge")
+        rows = [p[o:o + a.shape[0]] if axis == 0 else p[:, o:o + a.shape[1]] for o in range(k)]
+        a = rows[0]
+        for row in rows[1:]:
+            a = pick(a, row)
+    return a
+
+
+def calm(a, view):
+    """Take out of a depth map what makes straight things ripple as the camera sways.
+
+    A depth map is patchy on thin things (window bars, railings, a lamp's arm, leaves) and along the
+    side walls, and every patch slides its own distance, so a straight bar comes out wavy. Thin things
+    are dropped back onto whatever is behind them, so they ride with it. And toward the left and right
+    edges of what the room shows (`view`), everything eases into the room's own broad shape (floor,
+    walls), which moves as one smooth surface. Big things in the middle of the room keep their depth."""
+    h, w = a.shape
+    odd = lambda share: int(round(w * share)) // 2 * 2 + 1
+    opened = lambda m, k: slide(slide(m, k, np.minimum), k, np.maximum)
+    kept = opened(a, odd(0.02))
+    shape = opened(kept, odd(0.12))
+    shape = np.asarray(Image.fromarray(np.round(shape * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w * 0.045)), float) / 255
+    x = (np.arange(w) + 0.5) / w
+    x0, x1 = (view[0], view[2]) if view else (0, 1)
+    t = np.clip((np.minimum(x - x0, x1 - x) / (x1 - x0) - 0.03) / 0.24, 0, 1)
+    t = t * t * (3 - 2 * t)
+    return shape + (kept - shape) * t[None, :]
+
+
+def depth_map(src, dest, size, T, around, view=None, width=1024):
     """A room's depth map (near things bright), cut to the still's own edges and softened for the
     page, which uses it to slide near things further than far ones as the camera sways. Returns
-    the depth of the wall that `around` (x0, y0, x1, y1, fractions of the still) hangs on."""
+    the depth of the wall that `around` (x0, y0, x1, y1, fractions of the still) hangs on.
+    `view` is the part of the still the room opens on, if it is not all of it."""
     d = Image.open(src).convert("L")
     W0, H0 = size
     kx, ky = d.width / W0, d.height / H0
@@ -234,7 +269,7 @@ def depth_map(src, dest, size, T, around, width=1024):
         grow = hole & (near >= 0)
         a[grow] = near[grow]
         hole &= ~grow
-    d = Image.fromarray(np.round(a * 255).astype(np.uint8))
+    d = Image.fromarray(np.round(calm(a, view) * 255).astype(np.uint8))
     # Ripples in the map would bend straight things like window bars, so they are evened out without
     # softening edges. Then near things grow by a pixel or two, so the stretch at their edges lands
     # on what is behind them.
@@ -243,17 +278,31 @@ def depth_map(src, dest, size, T, around, width=1024):
     return round(float(wall), 4)
 
 
+def hangs_on(room):
+    """The box around a room's screen, or around all the gallery's prints: x0, y0, x1, y1."""
+    pts = np.array(room.get("frames") or [c + c for c in room["screen"]])
+    return [pts[:, 0].min(), pts[:, 1].min(), pts[:, 2].max(), pts[:, 3].max()]
+
+
 def main():
     rooms = json.loads((ROOT / "tools/sources.json").read_text())
     SRC.mkdir(exist_ok=True)
     Image.MAX_IMAGE_PIXELS = None            # the kitchen renders are 4K
     out = {}
-    only = sys.argv[1:]                      # room names: rebuild just those, and keep the rest as they are
+    depth_only = "--depth" in sys.argv       # leave the stills alone and only remake the depth maps
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]   # room names: rebuild just those, and keep the rest as they are
     js = ROOT / "assets/rooms.js"
-    if only:
+    if only or depth_only:
         out = json.loads(js.read_text().split("window.ROOM_SHOTS = ", 1)[1].rstrip().rstrip(";"))
     for room, spec in rooms.items():
         if only and room not in only:
+            continue
+        if depth_only:
+            if "depth" in spec:
+                W0, H0 = Image.open(fetch(spec["shots"][spec["base"]], SRC / f"{room}-{spec['base']}.png")).size
+                out[room]["depth"] = depth_map(fetch(spec["depth"], SRC / f"{room}-depth.png"), ROOT / "assets/rooms" / room / "depth.webp",
+                                               (W0, H0), round(TRIM * W0 / 2304), hangs_on(out[room]), out[room].get("view"))
+                print(room, "depth", out[room]["depth"])
             continue
         shots = {}
         for state, url in spec["shots"].items():
@@ -352,9 +401,8 @@ def main():
             b = box(hand)
             out[room]["screen"] = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]
         if "depth" in spec:                              # for the camera's slow sway: what is near and what is far
-            pts = np.array(out[room].get("frames") or [c + c for c in out[room]["screen"]])
-            around = [pts[:, 0].min(), pts[:, 1].min(), pts[:, 2].max(), pts[:, 3].max()]
-            out[room]["depth"] = depth_map(fetch(spec["depth"], SRC / f"{room}-depth.png"), dest / "depth.webp", (W0, H0), T, around)
+            out[room]["depth"] = depth_map(fetch(spec["depth"], SRC / f"{room}-depth.png"), dest / "depth.webp", (W0, H0), T,
+                                           hangs_on(out[room]), out[room].get("view"))
             if "hold" in spec:                           # a wider patch to keep still than the screen alone (the kitchen's pendant hangs in front of it)
                 out[room]["hold"] = [min(1, max(0, v)) for v in box(spec["hold"])]
         if "screen_cut" in spec:                         # something hanging in front of the screen: the outline to cut out of it
