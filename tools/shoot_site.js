@@ -18,6 +18,9 @@
   One scene dissolves into the next. The first scene should open at the top of the home
   page, because the reel starts from, and ends back on, the wide picture.
 
+  With "sound": true on the site, the reel gets a sound track composed to its moments
+  (tools/sound.py), from the clicks, captions and scrolls logged in tools/sites/name-events.json.
+
   Run it again whenever the site changes. Needs Playwright (node), Pillow (python3) and ffmpeg.
 */
 const { chromium } = require("playwright");
@@ -79,17 +82,20 @@ async function scene(browser, sc, n, dir) {
     cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
   });
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, everyNthFrame: 1 });
+  const events = [], now = () => Date.now() / 1000;   // what happened when, for the sound (tools/sound.py)
   for (const s of sc.stops) {
-    if (s.say != null) await say(page, s.say);
+    if (s.say != null) { events.push({ kind: "say", t: now(), words: s.say }); await say(page, s.say); }
     if (s.click) {
       // a visible pointer glides to the control and presses it, so the viewer sees what caused what
       const target = await find(page, s.click);
       const box = await target.boundingBox();
       await pointer(page, box.x + box.width / 2, box.y + box.height / 2);
+      events.push({ kind: "click", t: now() });
       await target.click();
       await page.waitForTimeout(150);
       await overlay(page);   // a click that loads a new page loses the pointer and caption: put them back
     }
+    if (s.y != null && s.move) events.push({ kind: "scroll", t: now(), ms: s.move });
     if (s.y != null) await page.evaluate(([y, ms]) => new Promise(done => {
       const from = scrollY, t = performance.now(), ease = window.__ease;
       (function tick(now) { const k = ms ? Math.min(1, (now - t) / ms) : 1; scrollTo(0, from + (y - from) * ease(k)); k < 1 ? requestAnimationFrame(tick) : done(); })(t);
@@ -103,7 +109,7 @@ async function scene(browser, sc, n, dir) {
   const list = path.join(dir, `s${n}.txt`), clip = path.join(dir, `s${n}.mp4`), last = frames[frames.length - 1];
   fs.writeFileSync(list, frames.map(([file, t], i) => `file '${file}'\nduration ${((i + 1 < frames.length ? frames[i + 1][1] : end) - t).toFixed(4)}\n`).join("") + `file '${last[0]}'\n`);
   ffmpeg(["-f", "concat", "-safe", "0", "-i", list, "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "10", "-an", clip]);
-  return { clip, secs: end - frames[0][1] };
+  return { clip, secs: end - frames[0][1], events: events.map(e => ({ ...e, t: e.t - frames[0][1] })) };
 }
 
 // What the reel lays over a page while it records: a pointer for clicks, and a short caption.
@@ -180,6 +186,13 @@ async function reel() {
   const encode = ["-c:v", "libx264", "-preset", "veryslow", "-crf", String(REEL.crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", mp4];
   ffmpeg(clips.length > 1 ? [...inputs, "-filter_complex", graph.slice(0, -1), "-map", prev, ...encode] : [...inputs, ...encode]);
   fs.rmSync(dir, { recursive: true, force: true });
+  // the moments, on the joined reel's clock, then the sound composed to them
+  let off = 0; const events = [];
+  clips.forEach((c, i) => { if (i) events.push({ kind: "cut", t: off }); c.events.forEach(e => events.push({ ...e, t: +(e.t + off).toFixed(3) })); off += c.secs - d; });
+  const log = path.join(__dirname, "sites", `${name}-events.json`);
+  fs.mkdirSync(path.dirname(log), { recursive: true });
+  fs.writeFileSync(log, JSON.stringify(events, null, 1));
+  if (site.sound) execFileSync("python3", [path.join(__dirname, "sound.py"), name, mp4, log], { stdio: "inherit" });
   console.log(path.relative(process.cwd(), mp4), kb(mp4), (clips.reduce((t, c) => t + c.secs, 0) - d * (clips.length - 1)).toFixed(1) + " s");
 }
 

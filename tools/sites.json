@@ -1,6 +1,7 @@
 {
   "visionlive": {
     "url": "https://visionlive.app",
+    "sound": true,
     "reel": [
       {
         "stops": [

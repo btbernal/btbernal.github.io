@@ -25,6 +25,7 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/films.js` | The same two films drawn in code (no video file), so a size, a speed or a route is a number to change. Not on the page yet: the generated clips play until the code cuts are approved. |
 | `tools/films/films.html`, `tools/render_film.js` | Product films drawn in code, with a scrub bar to review them (`films.html`), and the script that renders one to an MP4 for a screen: `node tools/render_film.js nfC 12.9 assets/films/noisefloor`. The Noisefloor film on the site comes from here. |
 | `tools/frames.js`, `tools/frames/` | Draws the first and last frame each product film was generated between: `node tools/frames.js`. |
+| `tools/sound.py` | Composes the sound for a film or reel in code (a soft pad, plus ticks, chimes and a click on its moments) and lays it into the MP4: `python3 tools/sound.py noisefloor assets/films/noisefloor.mp4`. The VisionLive reel gets its sound automatically when `shoot_site.js` records it. |
 | `tools/shoot_site.js`, `tools/sites.json` | Takes those pictures and records the reels: `node tools/shoot_site.js visionlive`. |
 | `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, makes room around the model outside, cuts out the figure and his walk-up clip, prepares the depth maps, and writes the web images. |
 | `tools/sources.json` | Which OpenArt render is used for each room and light. |
