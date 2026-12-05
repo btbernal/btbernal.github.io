@@ -24,12 +24,14 @@
     site      for a project that is live on the web: { address, shot, reel }. The screen then
               shows the site itself instead of the headline. "shot" is the picture of it,
               and "reel: true" plays a short scroll through it. Both are made with
-              tools/shoot_site.js (see the README).
+              tools/shoot_site.js (see the README). "sound: true" gives the reel a Sound button.
     film      for a project with a product film: { src, lines, last }. The screen then plays the
               film, silent until the visitor presses Sound. "src" names three files in assets/films:
               src.mp4 (the film), src.webp (its last frame) and src-word.webp (the wordmark that
               lands under the closing mark). "lines" are the words laid over it, each as
               [seconds in, words], and "last" is the line under the wordmark at the end.
+              A film with its words already in the picture sets word: false (no -word.webp),
+              and a silent one sets sound: false (no Sound button).
 
   And for its print on the gallery wall:
     frame     which frame it hangs in, 1 to 13 (left to right, top row first)
@@ -100,7 +102,7 @@ window.ROOMS = [
         body: "Built from years in the field doing procedures at the bedside. VisionLive gives mobile radiology crews and the facilities they serve one shared, live view of where a trip stands, so nobody is calling around asking when the tech will arrive.",
         stats: [["Live", "ETA"], ["One", "shared record"], ["Building", "status"]],
         accent: "#7CCFC4", art: "eta",
-        site: { address: "visionlive.app", shot: "assets/sites/visionlive", reel: true },
+        site: { address: "visionlive.app", shot: "assets/sites/visionlive", reel: true, sound: true },
         // The product film is ready and waiting for a yes: delete the "site" line above and the screen plays this instead.
         film: {
           src: "assets/films/visionlive",
@@ -131,11 +133,8 @@ window.ROOMS = [
         body: "A personal hub that pulls my calendar, lists and the tasks my AI agents share into one calm board. I built it because my attention was scattered across too many apps.",
         stats: [["Daily", "in use"], ["MCP", "connector"], ["Open", "source"]],
         accent: "#E4E6E8", art: "board",
-        film: {
-          src: "assets/films/noisefloor",
-          lines: [[0.7, "Everything below the line is noise."], [4.7, "What\u2019s lit needs you."]],
-          last: "One calm board for my calendar, lists and agents.",
-        },
+        // drawn in code (tools/films/films.html, film "nfC"), with its words and wordmark in the picture
+        film: { src: "assets/films/noisefloor", word: false },
         link: { label: "Source on GitHub", href: "" },        // TODO: public repo URL
         frame: 9, print: "#08090A", ink: "light", logo: "assets/logos/noisefloor.webp",
       },

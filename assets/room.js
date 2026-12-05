@@ -628,6 +628,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   };
 
   const rolls = s => s.film && !s.site && !reduced && !saveData;   // does this project's film play here?
+  // a product film has sound unless it says sound: false; a site's reel only when it says sound: true
+  const audible = s => (rolls(s) && s.film.sound !== false) || (s.site && s.site.reel && s.site.sound && !reduced && !saveData);
   let sound = false;                                               // films are silent until the visitor asks
   const soundHTML = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/>${sound
     ? `<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>` : `<path d="m16 9.5 5 5m0-5-5 5"/>`}</svg>Sound ${sound ? "on" : "off"}`;
@@ -641,7 +643,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     if (s.film && !s.site && !plain) return `<div class="p-film">
         <img class="f-still" src="${esc(s.film.src)}.webp" alt="${esc(s.name)}. ${esc(s.line)}">
         ${rolls(s) ? `<video class="s-reel" src="${esc(s.film.src)}.mp4" muted playsinline preload="none" aria-hidden="true"></video>` : ""}
-        <img class="f-word" src="${esc(s.film.src)}-word.webp" alt="">
+        ${s.film.word === false ? "" : `<img class="f-word" src="${esc(s.film.src)}-word.webp" alt="">`}
         ${(s.film.lines || []).map(([at, words]) => `<p class="f-line" data-at="${at}">${esc(words)}</p>`).join("")}
         ${s.film.last ? `<p class="f-line f-last">${esc(s.film.last)}</p>` : ""}
       </div>`;
@@ -649,7 +651,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
         <div class="s-bar"><i></i><i></i><i></i><span class="s-url">${esc(s.site.address)}</span><em>${esc(s.eyebrow)}</em></div>
         <picture class="s-page">${film ? "" : `<source media="(max-aspect-ratio: 11/10)" srcset="${esc(s.site.shot)}-narrow.webp">`}
           <img src="${esc(s.site.shot)}-wide.webp" alt="The ${esc(s.site.address)} home page. ${esc(s.line)}"></picture>
-        ${film ? `<video class="s-reel" src="${esc(s.site.shot)}-reel.mp4" muted playsinline preload="none" aria-hidden="true"></video>` : ""}
+        ${film ? `<video class="s-reel" src="${esc(s.site.shot)}-reel.mp4"${s.site.sound ? " data-sound" : ""} muted playsinline preload="none" aria-hidden="true"></video>` : ""}
       </div>`;
     const art = typeof ART[s.art] === "function" ? ART[s.art](s) : ART[s.art] || "";
     return `<div class="p-copy">
@@ -669,7 +671,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     return `<div class="c-text c-brief"><p class="c-wall">${esc(s.room.label)}${count}</p>
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
-      <p class="c-body">${esc(s.body)}</p>${link}${rolls(s)
+      <p class="c-body">${esc(s.body)}</p>${link}${audible(s)
         ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}</div>`;
   }
 
@@ -726,7 +728,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   function reels() {
     ROOMS.forEach(r => $$(".s-reel", r.panel).forEach(v => {
       if (scene !== r.id || document.hidden) return v.pause();
-      v.muted = !(sound && v.closest(".p-film"));
+      v.muted = !(sound && (v.closest(".p-film") || v.hasAttribute("data-sound")));
       const p = v.play();
       // a browser that won't play it with sound gets it silent, and one that won't autoplay keeps the picture
       if (p) p.catch(() => { if (!v.muted) { v.muted = true; const q = v.play(); if (q) q.catch(() => {}); } });
