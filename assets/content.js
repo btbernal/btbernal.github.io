@@ -30,6 +30,8 @@
               src.mp4 (the film), src.webp (its last frame) and src-word.webp (the wordmark that
               lands under the closing mark). "lines" are the words laid over it, each as
               [seconds in, words], and "last" is the line under the wordmark at the end.
+              A film with its words already in the picture sets word: false (no -word.webp),
+              and a silent one sets sound: false (no Sound button).
 
   And for its print on the gallery wall:
     frame     which frame it hangs in, 1 to 13 (left to right, top row first)
@@ -131,11 +133,8 @@ window.ROOMS = [
         body: "A personal hub that pulls my calendar, lists and the tasks my AI agents share into one calm board. I built it because my attention was scattered across too many apps.",
         stats: [["Daily", "in use"], ["MCP", "connector"], ["Open", "source"]],
         accent: "#E4E6E8", art: "board",
-        film: {
-          src: "assets/films/noisefloor",
-          lines: [[0.7, "Everything below the line is noise."], [4.7, "What\u2019s lit needs you."]],
-          last: "One calm board for my calendar, lists and agents.",
-        },
+        // drawn in code (tools/films/films.html, film "nfC"), with its words and wordmark in the picture
+        film: { src: "assets/films/noisefloor", word: false, sound: false },
         link: { label: "Source on GitHub", href: "" },        // TODO: public repo URL
         frame: 9, print: "#08090A", ink: "light", logo: "assets/logos/noisefloor.webp",
       },

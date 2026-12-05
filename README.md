@@ -20,9 +20,10 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
 | `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). The gallery and the rooms each hold a depth map (`depth.webp`) for the camera's sway. |
 | `assets/sites/` | Pictures and highlight reels of live websites that show on a room's screen (VisionLive today, client sites later). |
-| `assets/films/` | Product films that play on a room's screen (Noisefloor today, VisionLive waiting for a yes), each with its last frame and its wordmark. |
+| `assets/films/` | Product films that play on a room's screen (Noisefloor today, VisionLive waiting for a yes), each with its last frame, and its wordmark when the film doesn't carry its own. |
 | `assets/logos/` | Project logos that hang on the gallery wall in place of a title. |
 | `assets/films.js` | The same two films drawn in code (no video file), so a size, a speed or a route is a number to change. Not on the page yet: the generated clips play until the code cuts are approved. |
+| `tools/films/films.html`, `tools/render_film.js` | Product films drawn in code, with a scrub bar to review them (`films.html`), and the script that renders one to an MP4 for a screen: `node tools/render_film.js nfC 12.9 assets/films/noisefloor`. The Noisefloor film on the site comes from here. |
 | `tools/frames.js`, `tools/frames/` | Draws the first and last frame each product film was generated between: `node tools/frames.js`. |
 | `tools/shoot_site.js`, `tools/sites.json` | Takes those pictures and records the reels: `node tools/shoot_site.js visionlive`. |
 | `tools/build_assets.py` | Downloads the renders, finds the screen or the frames, lines the lighting states up, makes room around the model outside, cuts out the figure and his walk-up clip, prepares the depth maps, and writes the web images. |

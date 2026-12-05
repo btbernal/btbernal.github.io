@@ -641,7 +641,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     if (s.film && !s.site && !plain) return `<div class="p-film">
         <img class="f-still" src="${esc(s.film.src)}.webp" alt="${esc(s.name)}. ${esc(s.line)}">
         ${rolls(s) ? `<video class="s-reel" src="${esc(s.film.src)}.mp4" muted playsinline preload="none" aria-hidden="true"></video>` : ""}
-        <img class="f-word" src="${esc(s.film.src)}-word.webp" alt="">
+        ${s.film.word === false ? "" : `<img class="f-word" src="${esc(s.film.src)}-word.webp" alt="">`}
         ${(s.film.lines || []).map(([at, words]) => `<p class="f-line" data-at="${at}">${esc(words)}</p>`).join("")}
         ${s.film.last ? `<p class="f-line f-last">${esc(s.film.last)}</p>` : ""}
       </div>`;
@@ -669,7 +669,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     return `<div class="c-text c-brief"><p class="c-wall">${esc(s.room.label)}${count}</p>
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
-      <p class="c-body">${esc(s.body)}</p>${link}${rolls(s)
+      <p class="c-body">${esc(s.body)}</p>${link}${rolls(s) && s.film.sound !== false
         ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}</div>`;
   }
 
