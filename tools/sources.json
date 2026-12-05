@@ -1,0 +1,222 @@
+{
+  "outside": {
+    "base": "day",
+    "screen": false,
+    "extend": {
+      "k": 0.78,
+      "aspect": 2.3,
+      "span": 0.77
+    },
+    "widths": [
+      1280,
+      1920,
+      2880
+    ],
+    "door": [
+      0.4564,
+      0.5807,
+      0.5451,
+      0.7552
+    ],
+    "roofline": 0.2,
+    "shots": {
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796344162586_bd6f6f9a_1796344163171_11be78e1.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796344838761_ee0ab6aa_1796344839349_edfd9dc0.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796344830840_d5b12c59_1796344832556_5ba81cea.png"
+    },
+    "figure": {
+      "box": [
+        0.34,
+        0.5,
+        0.65,
+        1.0
+      ],
+      "shots": {
+        "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796344284675_6107951e_1796344285723_ffb63475.png",
+        "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796344962610_249551dc_1796344963115_faeacf08.png",
+        "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796344394731_e92deaa7_1796344395161_d11fd927.png"
+      },
+      "walk": {
+        "day": {
+          "clip": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/Gdgg5Eg7YQqxGz02QUHd/sample_0_1796344455167_e2921595.mp4",
+          "end": 5.45
+        },
+        "dusk": {
+          "clip": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/Gdgg5Eg7YQqxGz02QUHd/sample_0_1796345707829_46b00b29.mp4",
+          "end": 5.45
+        }
+      }
+    }
+  },
+  "living": {
+    "base": "day",
+    "shots": {
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/gpt-image-2-6-sunburst-1_1796328246938_11f5ab00.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796335054193_676813aa_1796335054580_bf53f3f9.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796334587185_23f88109_1796334587531_9335cac3.png"
+    },
+    "wall": {
+      "day": "#e9e4da",
+      "dusk": "#8f8a86",
+      "night": "#2a2520"
+    },
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353389084_d22a3ebf_1796353389132_c7776724.png"
+  },
+  "gallery": {
+    "base": "day",
+    "shots": {
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/gpt-image-2-6-sunburst-1_1796329233971_8377f555.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796338394000_41068b1f_1796338394679_c840b560.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796338396181_d8f1183d_1796338396655_f722b04d.png"
+    },
+    "frames": [
+      [
+        0.3265,
+        0.1876
+      ],
+      [
+        0.4918,
+        0.1662
+      ],
+      [
+        0.631,
+        0.1818
+      ],
+      [
+        0.7268,
+        0.2031
+      ],
+      [
+        0.3003,
+        0.4138
+      ],
+      [
+        0.395,
+        0.3698
+      ],
+      [
+        0.394,
+        0.4973
+      ],
+      [
+        0.504,
+        0.4209
+      ],
+      [
+        0.6305,
+        0.416
+      ],
+      [
+        0.73,
+        0.4196
+      ],
+      [
+        0.3468,
+        0.6262
+      ],
+      [
+        0.5098,
+        0.6351
+      ],
+      [
+        0.6735,
+        0.6236
+      ]
+    ],
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353848730_6db980f7_1796353848813_e111f865.png"
+  },
+  "kitchen": {
+    "base": "day",
+    "view": [
+      0.42,
+      0.105,
+      1.0,
+      0.705
+    ],
+    "widths": [
+      1280,
+      1920,
+      2880
+    ],
+    "shots": {
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341291041_fa024bf4_1796341292037_4d0142c0.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341296232_521d8761_1796341297030_bc9e61d1.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341298081_0e8a5cce_1796341298953_be12dd31.png"
+    },
+    "screen_box": [
+      0.75472,
+      0.24056,
+      0.96294,
+      0.4528
+    ],
+    "screen_cut": [
+      [
+        0.75218,
+        0.23438
+      ],
+      [
+        0.76108,
+        0.23438
+      ],
+      [
+        0.76235,
+        0.2474
+      ],
+      [
+        0.76381,
+        0.25716
+      ],
+      [
+        0.7649,
+        0.26693
+      ],
+      [
+        0.76562,
+        0.27507
+      ],
+      [
+        0.76472,
+        0.2793
+      ],
+      [
+        0.76217,
+        0.28255
+      ],
+      [
+        0.75799,
+        0.28516
+      ],
+      [
+        0.75218,
+        0.28711
+      ]
+    ],
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353795600_075d38d5_1796353795641_37ec7e18.png",
+    "hold": [
+      0.62,
+      0.0,
+      0.965,
+      0.455
+    ]
+  },
+  "creative": {
+    "base": "day",
+    "screen_box": [
+      0.30015,
+      0.14909,
+      0.70022,
+      0.50977
+    ],
+    "shots": {
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341357943_4e6a5c4b_1796341358189_7a91d6c6.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341490445_9e0ba455_1796341491092_1456d14c.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341491375_623c9c2a_1796341491602_c727b576.png"
+    },
+    "wall": {
+      "day": "#3a3431",
+      "dusk": "#332c28",
+      "night": "#231d1a"
+    },
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353791139_69bfa120_1796353791161_2cdaebdc.png"
+  }
+}

@@ -1,0 +1,164 @@
+/*
+  Everything you'd want to change lives in this file.
+
+  SITE   your name, the words on the landing (outside the house) and on the gallery wall.
+  ROOMS  the rooms of the house. Each room holds one or more projects, and the
+         screen in that room shows one project at a time.
+
+  For each room:
+    id        which render it uses (a folder in assets/rooms)
+    label     its name, shown on the gallery frames and in the room
+    short     a shorter name for the tabs on phones
+
+  For each project:
+    name      short name, shown in the caption
+    eyebrow   the small label above the headline on the screen
+    headline  two or three short lines (about 15 letters each)
+    line      one sentence on what it is
+    body      a few more sentences, shown on phones and in the caption
+    stats     up to three [big, small] pairs
+    accent    the project's color on the screen
+    art       the small live piece on the right of the screen:
+              "eta", "board", "record", "frame", "browser" or "hello"
+    link      { label, href }. Leave href "" to hide the button.
+    site      for a project that is live on the web: { address, shot, reel }. The screen then
+              shows the site itself instead of the headline. "shot" is the picture of it,
+              and "reel: true" plays a short scroll through it. Both are made with
+              tools/shoot_site.js (see the README).
+    film      for a project with a product film: { src, lines, last }. The screen then plays the
+              film, silent until the visitor presses Sound. "src" names three files in assets/films:
+              src.mp4 (the film), src.webp (its last frame) and src-word.webp (the wordmark that
+              lands under the closing mark). "lines" are the words laid over it, each as
+              [seconds in, words], and "last" is the line under the wordmark at the end.
+
+  And for its print on the gallery wall:
+    frame     which frame it hangs in, 1 to 13 (left to right, top row first)
+    title     the words on the print (defaults to name)
+    print     the print's color
+    logo      a picture of the project's logo (in assets/logos). The print then shows the
+              logo in place of the title. Pick a print color the logo is made to sit on.
+    ink       "dark" or "light" lettering on the print
+
+  To move a project to another room, cut it from one room's items and paste it into another's.
+  Lines marked TODO are placeholders for you to fill in.
+*/
+
+window.SITE = {
+  name: "Brian Bernal",
+  tag: "A space where I'm building",
+
+  // the landing: the outside of the house
+  outside: {
+    eyebrow: "Come on in.",
+    headline: "A space where I'm building.",
+    line: "I'm Brian. I make websites for local businesses, and this house holds everything I'm working on. Every room is a project.",
+    enter: "Step inside",
+    shortcut: { label: "See the client sites", to: "clients" },   // "to" is a project id from below
+  },
+
+  // just inside the front door
+  gallery: {
+    name: "The gallery wall",
+    line: "Every frame is something I'm working on. Pick one to step into its room.",
+  },
+};
+
+window.ROOMS = [
+  {
+    id: "kitchen", label: "Kitchen", short: "Kitchen",
+    items: [
+      {
+        id: "clients", name: "Sites for local businesses", eyebrow: "What's cooking",
+        headline: ["Cooking up", "sites for local", "businesses."],
+        line: "Simple, fast websites for local businesses. The first ones are in the oven now.",
+        body: "Hours, services, a way to book or order, and nothing in the way. Each site shows up on this screen as it goes live.",
+        stats: [["Local", "businesses"], ["Phone", "first"], ["Cooking", "right now"]],
+        accent: "#DDA27C", art: "browser",
+        link: { label: "", href: "" },                        // TODO: how to reach you (X handle or email)
+        frame: 8, title: "Sites for local businesses", print: "#C4875F", ink: "dark",
+      },
+    ],
+  },
+  {
+    id: "living", label: "Living room", short: "Living",
+    items: [
+      {
+        id: "brian", name: "Meet Brian", eyebrow: "About me",
+        headline: ["Hi, I'm Brian."],
+        line: "My career is in healthcare. This house is where the rest of me gets to build.",
+        body: "These days I place PICC lines at the bedside, and I'm starting my own business. I love music of every genre, I play guitar, and I'm writing my first songs. Building is where my creativity gets room to breathe.",
+        stats: [["Healthcare", "my career"], ["Guitar", "what I play"], ["Building", "what I love"]],
+        accent: "#D8CDBB", art: "hello",
+        photo: "",                                            // TODO: a photo of you, e.g. "assets/brian.jpg"
+        link: { label: "Follow on X", href: "" },             // TODO: x.com/yourhandle
+        frame: 5, print: "#2B2927", ink: "light",
+      },
+      {
+        id: "visionlive", name: "VisionLive", eyebrow: "My business",
+        headline: ["Every ETA", "current."],
+        line: "Every ETA current, every facility informed, as the day changes.",
+        body: "Built from years in the field doing procedures at the bedside. VisionLive gives mobile radiology crews and the facilities they serve one shared, live view of where a trip stands, so nobody is calling around asking when the tech will arrive.",
+        stats: [["Live", "ETA"], ["One", "shared record"], ["Building", "status"]],
+        accent: "#7CCFC4", art: "eta",
+        site: { address: "visionlive.app", shot: "assets/sites/visionlive", reel: true },
+        // The product film is ready and waiting for a yes: delete the "site" line above and the screen plays this instead.
+        film: {
+          src: "assets/films/visionlive",
+          lines: [[0.7, "Every ETA current."], [3.9, "Every facility informed."]],
+        },
+        link: { label: "Visit visionlive.app", href: "https://visionlive.app" },
+        frame: 2, print: "#F3F7F5", ink: "dark", logo: "assets/logos/visionlive.webp",
+      },
+    ],
+  },
+  {
+    id: "creative", label: "Creative room", short: "Creative",
+    items: [
+      {
+        id: "music", name: "Music", eyebrow: "Music",
+        headline: ["Every genre.", "First songs."],
+        line: "Guitar, voice and Suno. My first songs are in progress.",
+        body: "I love music of every kind and I play guitar. This is where my first songs will live, written on guitar and shaped in Suno.",
+        stats: [["Guitar", "written on"], ["Suno", "shaped in"], ["All", "genres"]],
+        accent: "#D3A0A8", art: "record",
+        link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
+        frame: 1, print: "#B47C85", ink: "dark",
+      },
+      {
+        id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",
+        headline: ["One quiet", "place for what", "needs me."],
+        line: "My calendar, lists and agent tasks on one calm board.",
+        body: "A personal hub that pulls my calendar, lists and the tasks my AI agents share into one calm board. I built it because my attention was scattered across too many apps.",
+        stats: [["Daily", "in use"], ["MCP", "connector"], ["Open", "source"]],
+        accent: "#E4E6E8", art: "board",
+        film: {
+          src: "assets/films/noisefloor",
+          lines: [[0.7, "Everything below the line is noise."], [4.7, "What\u2019s lit needs you."]],
+          last: "One calm board for my calendar, lists and agents.",
+        },
+        link: { label: "Source on GitHub", href: "" },        // TODO: public repo URL
+        frame: 9, print: "#08090A", ink: "light", logo: "assets/logos/noisefloor.webp",
+      },
+      {
+        id: "familyhub", name: "Family hub", eyebrow: "For my family",
+        headline: ["A hub for", "my family."],
+        line: "A shared place for my family. More here once it has walls.",      // TODO: one line on what it is
+        body: "This one is early. I'll fill this in as it takes shape.",          // TODO: a few sentences
+        stats: [["Framing", "status"]],
+        accent: "#A9B89A", art: "frame",
+        link: { label: "", href: "" },
+        frame: 10, print: "#8A997A", ink: "dark",
+      },
+      {
+        id: "game", name: "First game", eyebrow: "In the workshop",
+        headline: ["A small game,", "still framing."],
+        line: "A playable build lands here first, then on X.",
+        body: "The studs are up and the walls are not. When there is something to play, it shows up on this screen first.",
+        stats: [["Framing", "status"], ["Web", "plays in"]],
+        accent: "#BDBAB0", art: "frame",
+        link: { label: "", href: "" },
+        frame: 12, print: "#57544F", ink: "light",
+      },
+    ],
+  },
+];

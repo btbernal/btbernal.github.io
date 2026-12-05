@@ -1,0 +1,27 @@
+{
+  "visionlive": {
+    "url": "https://visionlive.app",
+    "reel": [
+      {
+        "stops": [
+          { "y": 0, "hold": 2300 },
+          { "y": 400, "move": 1000, "hold": 2700 },
+          { "y": 1180, "move": 1100, "hold": 2100 },
+          { "y": 1600, "move": 1000, "hold": 2300 },
+          { "y": 2780, "move": 1300, "hold": 2900 },
+          { "y": 3960, "move": 1300, "hold": 2100 },
+          { "y": 5110, "move": 1300, "hold": 2500 }
+        ]
+      },
+      {
+        "url": "https://demo.visionlive.app/",
+        "settle": 3000,
+        "stops": [
+          { "y": 0, "hold": 1700 },
+          { "click": "Start drive", "hold": 1300 },
+          { "y": 250, "move": 900, "hold": 4500 }
+        ]
+      }
+    ]
+  }
+}
