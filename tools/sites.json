@@ -4,22 +4,73 @@
     "reel": [
       {
         "stops": [
-          { "y": 0, "hold": 2300 },
-          { "y": 400, "move": 1000, "hold": 2700 },
-          { "y": 1180, "move": 1100, "hold": 2100 },
-          { "y": 1600, "move": 1000, "hold": 2300 },
-          { "y": 2780, "move": 1300, "hold": 2900 },
-          { "y": 3960, "move": 1300, "hold": 2100 },
-          { "y": 5110, "move": 1300, "hold": 2500 }
+          {
+            "y": 0,
+            "hold": 2200
+          },
+          {
+            "y": 600,
+            "move": 1400,
+            "hold": 2800
+          }
         ]
       },
       {
         "url": "https://demo.visionlive.app/",
-        "settle": 3000,
+        "settle": 2500,
         "stops": [
-          { "y": 0, "hold": 1700 },
-          { "click": "Start drive", "hold": 1300 },
-          { "y": 250, "move": 900, "hold": 4500 }
+          {
+            "say": "Dispatch starts the drive.",
+            "hold": 700
+          },
+          {
+            "click": "Start drive",
+            "hold": 2600
+          },
+          {
+            "say": "A delay hits one trip.",
+            "hold": 300
+          },
+          {
+            "click": "Add a delay",
+            "hold": 2600
+          },
+          {
+            "say": "The facility sees it at once.",
+            "hold": 200
+          },
+          {
+            "click": "Facility",
+            "hold": 3000
+          },
+          {
+            "say": "So does the clinician’s day.",
+            "hold": 200
+          },
+          {
+            "click": "Clinician",
+            "hold": 2600
+          },
+          {
+            "say": "Arrival records itself.",
+            "hold": 200
+          },
+          {
+            "click": "Simulate arrival",
+            "hold": 2800
+          },
+          {
+            "say": "Day shift or night shift.",
+            "hold": 200
+          },
+          {
+            "click": "Dispatch",
+            "hold": 1200
+          },
+          {
+            "click": "Switch to dark",
+            "hold": 3000
+          }
         ]
       }
     ]

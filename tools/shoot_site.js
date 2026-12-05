@@ -12,8 +12,9 @@
   The reel is a list of scenes, and each scene is a page and the stops to make on it:
     url     the page (the site's own address if left out)
     stops   y = how far down the page to scroll, move = how long the scroll takes,
-            click = the name of a button to press first, hold = how long to stay
-            (pixels and milliseconds)
+            click = the words on a button, link or tab to press (a pointer glides there first),
+            say = a short caption to show from this stop on ("" hides it),
+            hold = how long to stay (pixels and milliseconds)
   One scene dissolves into the next. The first scene should open at the top of the home
   page, because the reel starts from, and ends back on, the wide picture.
 
@@ -68,6 +69,7 @@ async function scene(browser, sc, n, dir) {
   await page.evaluate(() => scrollTo(0, 0));
   await page.reload({ waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(sc.settle || 0);
+  await overlay(page);
 
   const frames = [];
   cdp.on("Page.screencastFrame", f => {
@@ -78,10 +80,18 @@ async function scene(browser, sc, n, dir) {
   });
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, everyNthFrame: 1 });
   for (const s of sc.stops) {
-    if (s.click) await page.getByRole("button", { name: s.click }).click();
+    if (s.say != null) await say(page, s.say);
+    if (s.click) {
+      // a visible pointer glides to the control and presses it, so the viewer sees what caused what
+      const target = await find(page, s.click);
+      const box = await target.boundingBox();
+      await pointer(page, box.x + box.width / 2, box.y + box.height / 2);
+      await target.click();
+      await page.waitForTimeout(150);
+      await overlay(page);   // a click that loads a new page loses the pointer and caption: put them back
+    }
     if (s.y != null) await page.evaluate(([y, ms]) => new Promise(done => {
-      const from = scrollY, t = performance.now();
-      const ease = k => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+      const from = scrollY, t = performance.now(), ease = window.__ease;
       (function tick(now) { const k = ms ? Math.min(1, (now - t) / ms) : 1; scrollTo(0, from + (y - from) * ease(k)); k < 1 ? requestAnimationFrame(tick) : done(); })(t);
     }), [s.y, s.move || 0]);
     await page.waitForTimeout(s.hold || 0);
@@ -94,6 +104,62 @@ async function scene(browser, sc, n, dir) {
   fs.writeFileSync(list, frames.map(([file, t], i) => `file '${file}'\nduration ${((i + 1 < frames.length ? frames[i + 1][1] : end) - t).toFixed(4)}\n`).join("") + `file '${last[0]}'\n`);
   ffmpeg(["-f", "concat", "-safe", "0", "-i", list, "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "10", "-an", clip]);
   return { clip, secs: end - frames[0][1] };
+}
+
+// What the reel lays over a page while it records: a pointer for clicks, and a short caption.
+// Easing is Emil Kowalski's: a strong ease-in-out for things moving across the screen, a strong ease-out for things arriving.
+async function overlay(page) {
+  await page.evaluate(() => {
+    const bez = (x1, y1, x2, y2) => x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, m = .5;
+      const X = s => 3 * x1 * s * (1 - s) ** 2 + 3 * x2 * s * s * (1 - s) + s ** 3, Y = s => 3 * y1 * s * (1 - s) ** 2 + 3 * y2 * s * s * (1 - s) + s ** 3;
+      for (let i = 0; i < 22; i++) { m = (lo + hi) / 2; X(m) < x ? lo = m : hi = m; } return Y(m); };
+    window.__ease = bez(.77, 0, .175, 1);
+    if (document.getElementById("__cap")) return;
+    const st = document.createElement("style");
+    st.textContent = `#__cur{position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;pointer-events:none;opacity:0;transition:opacity .3s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+      #__cur svg{display:block;transform-origin:2px 2px;transition:transform .12s cubic-bezier(.23,1,.32,1)}#__cur.down svg{transform:scale(.82)}
+      #__cap{position:fixed;left:50%;bottom:84px;z-index:2147483647;pointer-events:none;background:rgba(20,25,23,.94);color:#eef6f4;font:500 15px/1 "Host Grotesk",system-ui,sans-serif;letter-spacing:-.005em;padding:11px 18px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0;transform:translate(-50%,8px);filter:blur(4px);transition:opacity .45s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.23,1,.32,1),filter .45s cubic-bezier(.23,1,.32,1)}
+      #__cap.on{opacity:1;transform:translate(-50%,0);filter:none}`;
+    document.head.appendChild(st);
+    const cur = document.createElement("div"); cur.id = "__cur";
+    cur.innerHTML = `<svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 2v16l4.6-4.3 3.1 6.8 2.7-1.2-3.1-6.6 6-.3z" fill="#fff" stroke="#141917" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+    const cap = document.createElement("div"); cap.id = "__cap";
+    document.body.append(cur, cap);
+    const at = window.__at || [innerWidth * .62, innerHeight * .8];
+    cur.style.transform = `translate(${at[0]}px,${at[1]}px)`;
+    if (window.__said) { cap.textContent = window.__said; cap.classList.add("on"); }
+  });
+}
+async function say(page, words) {
+  await page.evaluate(words => new Promise(done => {
+    const cap = document.getElementById("__cap"); window.__said = words;
+    if (!words) { cap.classList.remove("on"); return setTimeout(done, 300); }
+    const show = () => { cap.textContent = words; cap.classList.add("on"); setTimeout(done, 250); };
+    if (cap.classList.contains("on")) { cap.classList.remove("on"); setTimeout(show, 280); } else show();
+  }), words);
+}
+async function pointer(page, x, y) {
+  await page.evaluate(([x, y]) => new Promise(done => {
+    const cur = document.getElementById("__cur"), from = window.__at || [innerWidth * .62, innerHeight * .8];
+    const ms = Math.min(900, Math.max(450, Math.hypot(x - from[0], y - from[1]) * 1.1)), t = performance.now();
+    cur.style.opacity = 1;
+    (function tick(now) {
+      const k = Math.min(1, (now - t) / ms), e = window.__ease(k), px = from[0] + (x - from[0]) * e, py = from[1] + (y - from[1]) * e;
+      cur.style.transform = `translate(${px - 2}px,${py - 2}px)`; window.__at = [px, py];
+      if (k < 1) return requestAnimationFrame(tick);
+      cur.classList.add("down"); setTimeout(() => { cur.classList.remove("down"); done(); }, 140);
+    })(t);
+  }), [x, y]);
+}
+// a control by its words: a button first, then a link
+async function find(page, name) {
+  for (const role of ["button", "link", "tab"]) {
+    const l = page.getByRole(role, { name, exact: true });
+    if (await l.count()) return l.first();
+  }
+  const t = page.getByTitle(name, { exact: true });
+  if (await t.count()) return t.first();
+  return page.getByText(name, { exact: true }).first();
 }
 
 async function reel() {
