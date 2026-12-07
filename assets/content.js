@@ -81,7 +81,7 @@ window.ROOMS = [
         stats: [["Local", "businesses"], ["Phone", "first"], ["Cooking", "right now"]],
         accent: "#DDA27C", art: "browser",
         link: { label: "", href: "" },                        // TODO: how to reach you (X handle or email)
-        frame: 8, title: "Sites for local businesses", print: "#C4875F", ink: "dark",
+        frame: 5, title: "Sites for local businesses", print: "#C4875F", ink: "dark",
       },
     ],
   },
@@ -102,7 +102,7 @@ window.ROOMS = [
         accent: "#D8CDBB", art: "hello",
         photo: "assets/brian.webp",
         link: { label: "Follow on X", href: "" },             // TODO: x.com/yourhandle
-        frame: 5, print: "#2B2927", ink: "light",
+        frame: 8, print: "#2B2927", ink: "light",
       },
       {
         id: "visionlive", name: "VisionLive", eyebrow: "My business",
