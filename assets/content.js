@@ -53,7 +53,7 @@ window.SITE = {
   outside: {
     eyebrow: "Come on in.",
     headline: "A space where I'm building.",
-    line: "I'm Brian. I make websites for local businesses, and this house holds everything I'm working on. Every room is a project.",
+    line: "I'm Brian, founder of VisionLive. I also freelance, building tools and websites for businesses. My creative projects live here too. Come see each room as I build it in real time.",
     enter: "Step inside",
     shortcut: { label: "See the client sites", to: "clients" },   // "to" is a project id from below
   },
