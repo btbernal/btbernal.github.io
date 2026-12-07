@@ -199,6 +199,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .p-stats dd { font-size: 24px; color: rgba(244, 240, 233, .6); }
 .p-art { display: flex; align-items: flex-end; min-width: 0; }
 
+/* the about screen: the words on the left, a portrait filling the right side of the screen */
+.panel:has(.p-photo) { grid-template-columns: minmax(0, 1fr); padding: 56px 496px 50px 68px; }
+.p-photo { position: absolute; inset: 0 0 0 auto; width: 440px; overflow: hidden; background: #0b0b0c; animation: tune .9s ease both; }
+.p-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.panel:has(.p-photo) .p-head { margin-top: 20px; font-size: 80px; }
+.panel:has(.p-photo) .p-line { margin-top: 24px; max-width: none; font-size: 29px; text-wrap: pretty; }
+.p-facts { margin-top: auto; }
+.p-facts div { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: baseline; gap: 18px; padding: 13px 0; border-top: 1px solid rgba(244, 240, 233, .14); }
+.p-facts div:last-child { padding-bottom: 0; }
+.p-facts dt { font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
+.p-facts dd { font-size: 24px; color: rgba(244, 240, 233, .68); }
+
 /* a live site on the screen: a slim browser bar, then the page itself */
 .p-site { position: absolute; inset: 0; display: flex; flex-direction: column; background: #f4f6f5; animation: tune .7s ease both; }
 @keyframes tune { from { opacity: 0; } }
@@ -245,6 +257,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-portrait .p-stats dd { font-size: 36px; }
 .is-portrait .p-head:has(span:nth-child(3)) { font-size: 104px; }
 .is-portrait .p-head:has(span:nth-child(3)) ~ .p-stats { display: none; }
+/* the about screen on phones: the portrait and the greeting; the caption sheet carries the rest */
+.is-portrait .panel:has(.p-photo) { padding: 64px 508px 56px 64px; }
+.is-portrait .panel:has(.p-photo) .p-copy { justify-content: center; }
+.is-portrait .panel:has(.p-photo) .p-head { margin-top: 30px; font-size: 124px; }
+.is-portrait .panel:has(.p-photo) .p-head span { white-space: normal; text-wrap: balance; }
+.is-portrait .p-facts { display: none; }
 
 /* ---------- the small live pieces on the screen ---------- */
 
