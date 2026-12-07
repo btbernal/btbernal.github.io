@@ -565,8 +565,9 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     return `<button type="button" class="print ink-${s.ink === "light" ? "light" : "dark"}" data-to="${esc(s.id)}"
         style="left:${pct(x0 - PAD)};top:${pct(y0 - PAD * A)};width:${pct(x1 - x0 + 2 * PAD)};height:${pct(y1 - y0 + 2 * PAD * A)};--print:${esc(s.print || s.accent)};--i:${n}"
         aria-label="${esc(s.title || s.name)}, in the ${esc(s.room.label.toLowerCase())}">
-        <span class="f-in"><small>${esc(s.room.label)}</small>${s.logo
-          ? `<img class="f-logo" src="${esc(s.logo)}" alt="${esc(s.title || s.name)}">` : `<b>${esc(s.title || s.name)}</b>`}</span></button>`;
+        ${s.picture ? `<img class="f-pic" src="${esc(s.picture)}" alt="">` : ""}<span class="f-in"><small>${esc(s.room.label)}</small>${s.logo
+          ? `<img class="f-logo" src="${esc(s.logo)}" alt="${esc(s.title || s.name)}">`
+          : `${s.photo ? `<img class="f-face" src="${esc(s.photo)}" alt="">` : ""}<b>${esc(s.title || s.name)}</b>`}</span></button>`;
   }).join("");
 
   const galleryText = s => s
