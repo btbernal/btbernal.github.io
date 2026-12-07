@@ -44,6 +44,9 @@
     logo      a picture of the project's logo (in assets/logos). The print then shows the
               logo in place of the title. Pick a print color the logo is made to sit on.
     ink       "dark" or "light" lettering on the print
+    picture   a picture that fills the print (in assets/prints), with the words laid over it
+              in light lettering
+              (A project with a photo, like Meet Brian, hangs that portrait in a circle on its print.)
 
   To move a project to another room, cut it from one room's items and paste it into another's.
   Lines marked TODO are placeholders for you to fill in.
@@ -81,7 +84,8 @@ window.ROOMS = [
         stats: [["Local", "businesses"], ["Phone", "first"], ["Cooking", "right now"]],
         accent: "#DDA27C", art: "browser",
         link: { label: "", href: "" },                        // TODO: how to reach you (X handle or email)
-        frame: 8, title: "Sites for local businesses", print: "#C4875F", ink: "dark",
+        frame: 5, title: "Sites for local businesses", print: "#C4875F", ink: "dark",
+        picture: "assets/prints/kitchen.webp",                // a placeholder until the first client site is live
       },
     ],
   },
@@ -102,7 +106,7 @@ window.ROOMS = [
         accent: "#D8CDBB", art: "hello",
         photo: "assets/brian.webp",
         link: { label: "Follow on X", href: "" },             // TODO: x.com/yourhandle
-        frame: 5, print: "#2B2927", ink: "light",
+        frame: 8, print: "#2B2927", ink: "light",
       },
       {
         id: "visionlive", name: "VisionLive", eyebrow: "My business",
@@ -158,7 +162,7 @@ window.ROOMS = [
         frame: 10, print: "#8A997A", ink: "dark",
       },
       {
-        id: "game", name: "First game", eyebrow: "In the workshop",
+        id: "game", name: "Games", eyebrow: "In the workshop",
         headline: ["A small game,", "still framing."],
         line: "A playable build lands here first, then on X.",
         body: "The studs are up and the walls are not. When there is something to play, it shows up on this screen first.",

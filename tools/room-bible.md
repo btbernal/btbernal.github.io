@@ -67,7 +67,10 @@ the empty day shot; dusk and night are light edits of the day one, so he stays t
 
 > Add exactly one thing: a small handmade clay stop-motion puppet of a friendly man standing on the limestone front porch, just to the right of the closed glass front doors and not covering them ... He faces the camera with his body turned a little toward the doors, his right arm raised high in a friendly wave and his left hand held out toward the front doors, inviting people in.
 
-The figure is a stand-in until he is sculpted to look like Brian.
+He was then resculpted to look like Brian, as an edit of that day figure shot (same place,
+same pose, same clothes), and the dusk and night light edits were made again from the result:
+
+> The exact same image as the reference ... The small handmade clay stop-motion puppet man stays in exactly the same place on the limestone front porch, the same size, in exactly the same pose ... He keeps the same clothes: a charcoal crewneck sweater, dark jeans and white sneakers. Change exactly one thing: resculpt the puppet's head and build so he looks like a specific man in his late thirties. He has short, thick, dark brown-black curly hair, tousled and a little messy on top with short sides; a full dark mustache joined to a short, neatly trimmed dark beard along his jaw and chin; thick dark eyebrows; warm light-tan skin; and a wide, warm, friendly smile. He has an athletic build with broad shoulders and strong arms under the sweater. Keep the simple charming claymation proportions with a slightly large head and small dot eyes ... Nothing else changes.
 
 ### The walk-up clip
 
@@ -75,7 +78,7 @@ Veo 3.1 (image to video, fast, 6 seconds, 1080p, no audio), with the empty day s
 start frame and the figure shot as the end frame (and the same again with the two dusk shots). He lowers his arms in the last half second,
 so the clip is cut at 5.45 seconds (`end` in `tools/sources.json`).
 
-> Stop-motion claymation, locked-off static camera on a tripod, no camera movement, no zoom, no cuts. The miniature cutaway house set stays perfectly still and unchanged the whole time. A small clay puppet man in a charcoal sweater, dark jeans and white sneakers walks in from the bottom edge of the frame, strolling up the pale stone paver path toward the front doors with a cheerful bouncy stop-motion walk, seen from behind. When he reaches the porch steps just right of the glass front doors he stops, turns around to face the camera, smiles, raises his right arm in a big friendly wave and holds his left hand out toward the doors to invite the viewer in. He ends exactly in the pose of the final frame and holds still.
+> Stop-motion claymation, locked-off static camera on a tripod, no camera movement, no zoom, no cuts. The miniature cutaway house set stays perfectly still and unchanged the whole time. A small clay puppet man with short curly dark hair and a dark mustache and short beard, in a charcoal sweater, dark jeans and white sneakers, walks in from the bottom edge of the frame, strolling up the pale stone paver path toward the front doors with a cheerful bouncy stop-motion walk, seen from behind. When he reaches the porch steps just right of the glass front doors he stops, turns around to face the camera, smiles, raises his right arm in a big friendly wave and holds his left hand out toward the doors to invite the viewer in. He ends exactly in the pose of the final frame and holds still.
 
 ## Gallery wall
 

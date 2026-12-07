@@ -132,6 +132,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .f-in { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 7cqmin 8cqmin; }
 .f-in small { font-size: clamp(10px, 7.2cqw, 15px); line-height: 1.1; opacity: .8; }
 .f-in b { font-weight: 400; font-size: clamp(13px, 15cqw, 40px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+/* a project with a picture hangs it as a photo print, with the words in light lettering over its darkened top and foot */
+.f-pic { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.print:has(.f-pic) { color: #f4f0e9; }
+.print:has(.f-pic) .f-in { background: linear-gradient(rgba(14, 11, 8, .5), rgba(14, 11, 8, 0) 28%, rgba(14, 11, 8, 0) 46%, rgba(14, 11, 8, .74)); }
+/* the about print: the round portrait between the room's name and the title */
+.f-face {
+  position: absolute; left: 50%; top: 46%; width: 54cqmin; aspect-ratio: 1; border-radius: 50%; object-fit: cover;
+  transform: translate(-50%, -50%); filter: brightness(calc(1 - var(--shade) * .7));
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); transition: filter 2.4s ease;
+}
 /* a project with a logo hangs the logo itself, centred like a framed print */
 .f-logo { position: absolute; left: 50%; top: 52%; width: 76%; max-height: 46%; object-fit: contain; transform: translate(-50%, -50%); }
 .print:hover, .print:focus-visible { transform: translateY(-2px) scale(1.018); filter: brightness(1.07) saturate(1.06); }
@@ -502,7 +512,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-portrait .c-list { display: block; }
 .is-portrait .stage[data-stage="gallery"] .shots { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
 @media (max-width: 600px) {
-  .is-portrait .f-in:not(:has(.f-logo)), .is-portrait .f-in small { display: none; }
+  .is-portrait .f-in:not(:has(.f-logo, .f-face)), .is-portrait .f-in small, .is-portrait .f-in:has(.f-face) b { display: none; }
+  .is-portrait .f-face { top: 50%; width: 72cqmin; }
   .is-portrait .f-logo { width: 78%; top: 50%; }
 }
 @media (max-height: 620px) {
