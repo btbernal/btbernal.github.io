@@ -18,7 +18,8 @@
     body      a few more sentences, shown on phones and in the caption
     stats     up to three [big, small] pairs
     photo     (the "Meet Brian" project) a portrait in assets. With one, the screen becomes the
-              about screen: the portrait fills its right side and "facts" are listed beside it.
+              about screen: the portrait sits in a circle on the right and "facts" are listed beside it.
+              Use a square picture with your face in the middle.
     facts     (with a photo) up to three [label, one short sentence] rows
     accent    the project's color on the screen
     art       the small live piece on the right of the screen:

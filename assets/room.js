@@ -653,7 +653,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
           <img src="${esc(s.site.shot)}-wide.webp" alt="The ${esc(s.site.address)} home page. ${esc(s.line)}"></picture>
         ${film ? `<video class="s-reel" src="${esc(s.site.shot)}-reel.mp4"${s.site.sound ? " data-sound" : ""} muted playsinline preload="none" aria-hidden="true"></video>` : ""}
       </div>`;
-    // The about screen: the words on the left, a portrait filling the right side of the screen.
+    // The about screen: the words on the left, a round portrait on the right.
     if (s.art === "hello" && s.photo && !plain) return `<div class="p-copy">
         <p class="p-eyebrow rise" style="--i:${i++}"><i></i>${esc(s.eyebrow)}</p>
         <h2 class="p-head">${s.headline.map(l => `<span class="rise" style="--i:${i++}">${esc(l)}</span>`).join("")}</h2>
