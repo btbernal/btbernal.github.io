@@ -512,7 +512,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   $("#hero-line").textContent = O.line;
   $("#enter-label").textContent = O.enter;
   const shortcut = $("#shortcut");
-  if (O.shortcut && slides.some(s => s.id === O.shortcut.to)) shortcut.textContent = O.shortcut.label; else shortcut.hidden = true;
+  if (O.shortcut && O.shortcut.to !== "outside" && (SCENES.includes(O.shortcut.to) || slides.some(s => s.id === O.shortcut.to))) shortcut.textContent = O.shortcut.label; else shortcut.hidden = true;
   const door = $("#door");
   door.style.cssText = `left:${DOOR[0] * 100}%;top:${DOOR[1] * 100}%;width:${(DOOR[2] - DOOR[0]) * 100}%;height:${(DOOR[3] - DOOR[1]) * 100}%`;
   door.addEventListener("click", () => nav("gallery", { focus: centre(door) }));
