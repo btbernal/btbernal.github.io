@@ -91,7 +91,7 @@ window.ROOMS = [
         body: "These days I place PICC lines at the bedside, and I'm starting my own business. I love music of every genre, I play guitar, and I'm writing my first songs. Building is where my creativity gets room to breathe.",
         stats: [["Healthcare", "my career"], ["Guitar", "what I play"], ["Building", "what I love"]],
         accent: "#D8CDBB", art: "hello",
-        photo: "",                                            // TODO: a photo of you, e.g. "assets/brian.jpg"
+        photo: "assets/brian.jpg",
         link: { label: "Follow on X", href: "" },             // TODO: x.com/yourhandle
         frame: 5, print: "#2B2927", ink: "light",
       },
