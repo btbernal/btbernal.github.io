@@ -163,8 +163,8 @@ window.ROOMS = [
       },
       {
         id: "game", name: "Games", eyebrow: "In the workshop",
-        headline: ["A small game,", "still framing."],
-        line: "A playable build lands here first, then on X.",
+        headline: ["Small games,", "still framing."],
+        line: "Playable builds land here first, then on X.",
         body: "The studs are up and the walls are not. When there is something to play, it shows up on this screen first.",
         stats: [["Framing", "status"], ["Web", "plays in"]],
         accent: "#BDBAB0", art: "frame",
