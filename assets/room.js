@@ -512,7 +512,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   $("#hero-line").textContent = O.line;
   $("#enter-label").textContent = O.enter;
   const shortcut = $("#shortcut");
-  if (O.shortcut && slides.some(s => s.id === O.shortcut.to)) shortcut.textContent = O.shortcut.label; else shortcut.hidden = true;
+  if (O.shortcut && O.shortcut.to !== "outside" && (SCENES.includes(O.shortcut.to) || slides.some(s => s.id === O.shortcut.to))) shortcut.textContent = O.shortcut.label; else shortcut.hidden = true;
   const door = $("#door");
   door.style.cssText = `left:${DOOR[0] * 100}%;top:${DOOR[1] * 100}%;width:${(DOOR[2] - DOOR[0]) * 100}%;height:${(DOOR[3] - DOOR[1]) * 100}%`;
   door.addEventListener("click", () => nav("gallery", { focus: centre(door) }));
@@ -653,7 +653,15 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
           <img src="${esc(s.site.shot)}-wide.webp" alt="The ${esc(s.site.address)} home page. ${esc(s.line)}"></picture>
         ${film ? `<video class="s-reel" src="${esc(s.site.shot)}-reel.mp4"${s.site.sound ? " data-sound" : ""} muted playsinline preload="none" aria-hidden="true"></video>` : ""}
       </div>`;
-    const art = typeof ART[s.art] === "function" ? ART[s.art](s) : ART[s.art] || "";
+    // The about screen: the words on the left, a round portrait on the right.
+    if (s.art === "hello" && s.photo && !plain) return `<div class="p-copy">
+        <p class="p-eyebrow rise" style="--i:${i++}"><i></i>${esc(s.eyebrow)}</p>
+        <h2 class="p-head">${s.headline.map(l => `<span class="rise" style="--i:${i++}">${esc(l)}</span>`).join("")}</h2>
+        <p class="p-line rise" style="--i:${i++}">${esc(s.line)}</p>
+        <dl class="p-facts">${(s.facts || s.stats).map(([a, b]) => `<div class="rise" style="--i:${i++}"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
+      </div>
+      <div class="p-photo"><img src="${esc(s.photo)}" alt="${esc(SITE.name)}"></div>`;
+    const art = typeof ART[s.art] === "function" ? ART[s.art](plain ? { ...s, photo: "" } : s) : ART[s.art] || "";
     return `<div class="p-copy">
         <p class="p-eyebrow rise" style="--i:${i++}"><i></i>${esc(s.eyebrow)}</p>
         <h2 class="p-head">${s.headline.map(l => `<span class="rise" style="--i:${i++}">${esc(l)}</span>`).join("")}</h2>
@@ -686,7 +694,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       r.glow.style.setProperty("--accent", s.accent);
       r.panel.innerHTML = panelHTML(s);
       // if the picture of the site can't be fetched, the screen falls back to the project's own words
-      const pic = $(".s-page img, .f-still", r.panel);
+      const pic = $(".s-page img, .f-still, .p-photo img", r.panel);
       if (pic) pic.addEventListener("error", () => { if (r.cur === s.n) r.panel.innerHTML = panelHTML(s, true); });
       // Its highlight reel fades in over the picture once it is really playing, and bows out if it can't.
       // The reel opens on the same view as the picture, so at the end it dissolves back to the picture and starts over.
