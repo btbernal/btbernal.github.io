@@ -147,6 +147,16 @@ window.ROOMS = [
             note: "About the small habits that stay after someone is gone: a cup by the sink, a porch light left on, coffee for one.",   // TODO: your own words
             src: "assets/songs/the-quiet-has-your-measure.mp3", cover: "assets/songs/the-quiet-has-your-measure.webp",
           },
+          {
+            title: "Are We Still Becoming", length: "0:55", kicker: "Interlude",
+            note: "Under a minute, mostly instrumental, with one question asked twice.",   // TODO: your own words
+            src: "assets/songs/are-we-still-becoming.mp3", cover: "assets/songs/are-we-still-becoming.webp",
+          },
+          {
+            title: "I Love You Too", length: "3:49", kicker: "For my family",
+            note: "For my wife. From the day she told me we were having a boy, through the hard nights, to now.",   // TODO: your own words
+            src: "assets/songs/i-love-you-too.mp3", cover: "assets/songs/i-love-you-too.webp",   // Suno's cover for now; a new one is being picked
+          },
         ],
         link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
         frame: 1, title: "My music", print: "#1B1A19", ink: "light",
