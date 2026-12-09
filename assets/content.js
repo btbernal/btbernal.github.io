@@ -147,22 +147,32 @@ window.ROOMS = [
             note: "About the small habits that stay after someone is gone: a cup by the sink, a porch light left on, coffee for one.",   // TODO: your own words
             src: "assets/songs/the-quiet-has-your-measure.mp3", cover: "assets/songs/the-quiet-has-your-measure.webp",
           },
+          {
+            title: "Are We Still Becoming", length: "0:55", kicker: "Interlude",
+            note: "Under a minute, mostly instrumental, with one question asked twice.",   // TODO: your own words
+            src: "assets/songs/are-we-still-becoming.mp3", cover: "assets/songs/are-we-still-becoming.webp",
+          },
+          {
+            title: "I Love You Too", length: "3:49", kicker: "For my family",
+            note: "For my wife. From the day she told me we were having a boy, through the hard nights, to now.",   // TODO: your own words
+            src: "assets/songs/i-love-you-too.mp3", cover: "assets/songs/i-love-you-too.webp",   // Suno's cover for now; a new one is being picked
+          },
         ],
         link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
         frame: 1, title: "My music", print: "#1B1A19", ink: "light",
         picture: "assets/songs/the-quiet-has-your-measure.webp",   // the print shows this cover; swap it for any song's
       },
       {
-        id: "agstudio", name: "A&G Studio", eyebrow: "For my kids",
+        id: "kidsstudio", name: "Kids Studio", eyebrow: "For my kids",
         headline: ["A studio", "for my kids."],
         line: "A creativity app I built for my two kids: color by number, letters, memory, stickers and drawing.",
         body: "My kids wanted an app of their own, so I built one. They color by number, trace letters, play memory, make sticker scenes and save their pictures to a gallery. It installs on the iPad like any other app.",
         stats: [["6", "activities"], ["iPad", "made for"], ["2", "testers at home"]],
         accent: "#EAB54A", art: "frame",
-        // a picture of the app (made by running it and coloring part of a page); no public address yet
-        site: { address: "A&G Studio", shot: "assets/sites/agstudio" },
+        // drawn in code (tools/films/films.html, film "ksA"), with its words and its name in the picture
+        film: { src: "assets/films/kidsstudio", word: false },
         link: { label: "", href: "" },                        // TODO: the app's address, if you want visitors to open it
-        frame: 3, print: "#F4F1EA", ink: "dark", logo: "assets/logos/agstudio.webp",
+        frame: 3, print: "#F4F1EA", ink: "dark", logo: "assets/logos/kidsstudio.webp",
       },
       {
         id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",

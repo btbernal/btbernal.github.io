@@ -2,6 +2,7 @@
 Composes the sound for a screen's film or reel in code, timed to its moments, and lays it into the MP4.
 
     python3 tools/sound.py noisefloor assets/films/noisefloor.mp4
+    python3 tools/sound.py kidsstudio assets/films/kidsstudio.mp4
     python3 tools/sound.py visionlive assets/sites/visionlive-reel.mp4 tools/sites/visionlive-events.json
 
 Everything is synthesised: a soft pad underneath, and small sounds (ticks, chimes, a click, a
@@ -128,10 +129,50 @@ def visionlive(secs, events):
     return T.x
 
 
+def kidsstudio(secs):
+    T = Track(secs)
+    # warm C major 9 on paper; it opens up as the picture takes its colour, and settles on the mark
+    T.add(0, pad(9.0, [hz(n) for n in ("C3", "G3", "D4", "E4")], a=1.2, r=1.8), .2)
+    T.add(3.6, pad(3.4, [hz(n) for n in ("A3", "E4", "G4", "B4")], a=.8, r=1.2, bright=.4), .09)
+    T.add(8.55, pad(secs - 8.55 + .6, [hz(n) for n in ("C3", "G3", "C4", "E4", "G4")], a=.3, r=1.2, bright=.2), .16)
+    # who's playing: the two avatars land, one is pressed and its ring draws
+    for at, n in ((.3, "E5"), (.42, "G5")):
+        T.add(at, tone(hz(n), .5, d=.12, parts=((1, 1), (3, .05))), .06)
+    T.add(.95, click(), .26); T.add(1.02, bell(hz("C6"), 1.8, d=.7), .08)
+    T.add(1.45, whoosh(.75, up=True, cut=(500, 3000)), .06)            # the avatar glides up
+    for i, n in enumerate(("C5", "D5", "E5", "G5", "A5", "C6")):       # the tiles deal in
+        T.add(1.86 + i * .07, tone(hz(n), .45, d=.1, parts=((1, 1), (3, .05))), .055)
+    T.add(2.85, click(), .26)                                           # Color by Number
+    T.add(3.1, whoosh(.7, up=True, cut=(600, 3800)), .09)              # the tile opens into the picture
+    # each colour: its swatch lifts with a note a step higher, and soft taps run along its sweep
+    for (at, dur), n in zip(((3.75, .85), (4.5, .32), (4.85, .32), (5.2, .32), (5.55, .28), (5.85, .34)), ("C5", "E5", "G5", "A5", "C6", "D6")):
+        T.add(at - .1, tick(2600, .05), .1); T.add(at - .08, bell(hz(n), 1.4, d=.45), .06)
+        steps = max(3, int(dur / .09))
+        for k in range(steps):
+            T.add(at + dur * k / steps, tick(1400 + 90 * (k % 4), .04), .045)
+    T.add(6.38, bell(hz("C6"), 2.2, d=.9), .09); T.add(6.46, bell(hz("G6"), 2.0, d=.8), .06)   # 100%
+    T.add(6.45, whoosh(.6, up=False, cut=(400, 2600)), .06)             # the picture steps back
+    # a letter traced: three soft pencil strokes, then a star
+    for a, b in ((7.05, 7.42), (7.42, 7.76), (7.8, 8.03)):
+        T.add(a, whoosh(b - a + .06, up=True, cut=(1800, 6000)), .05)
+    T.add(8.03, bell(hz("E6"), 1.6, d=.6), .06)
+    # memory: two cards flip, then the pair is found
+    for at in (7.1, 7.42):
+        T.add(at + .12, tick(1800, .05), .12)
+    T.add(7.78, bell(hz("G5"), 1.8, d=.7), .07); T.add(7.84, bell(hz("C6"), 1.8, d=.7), .06)
+    T.add(8.15, whoosh(.7, up=False, cut=(400, 3000)), .07)             # both gather into the mark
+    T.add(8.6, tone(hz("C2"), 2.4, a=.03, d=1.2, parts=((1, 1), (2, .4))), .1)   # the mark lands
+    T.add(8.62, bell(hz("C5"), 2.6, d=1.3), .1)
+    for i, n in enumerate(("E5", "G5", "C6")):                         # its three dots
+        T.add(8.87 + i * .09, tone(hz(n), .6, d=.15, parts=((1, 1), (2, .1))), .07)
+    T.add(9.0, bell(hz("G5"), 1.6, d=.9), .05)                          # the name
+    return T.x
+
+
 def main():
     name, mp4 = sys.argv[1], sys.argv[2]
     secs = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4]))
-    x = noisefloor(secs) if name == "noisefloor" else visionlive(secs, json.load(open(sys.argv[3])))
+    x = noisefloor(secs) if name == "noisefloor" else kidsstudio(secs) if name == "kidsstudio" else visionlive(secs, json.load(open(sys.argv[3])))
     x = reverb(x)[: int(secs * SR)]
     fade = int(.4 * SR); x[-fade:] *= np.linspace(1, 0, fade)
     x = x / max(1e-9, np.abs(x).max()) * .7                      # peaks at about -3 dB
