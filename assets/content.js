@@ -153,16 +153,16 @@ window.ROOMS = [
         picture: "assets/songs/the-quiet-has-your-measure.webp",   // the print shows this cover; swap it for any song's
       },
       {
-        id: "agstudio", name: "A&G Studio", eyebrow: "For my kids",
+        id: "kidsstudio", name: "Kids Studio", eyebrow: "For my kids",
         headline: ["A studio", "for my kids."],
         line: "A creativity app I built for my two kids: color by number, letters, memory, stickers and drawing.",
         body: "My kids wanted an app of their own, so I built one. They color by number, trace letters, play memory, make sticker scenes and save their pictures to a gallery. It installs on the iPad like any other app.",
         stats: [["6", "activities"], ["iPad", "made for"], ["2", "testers at home"]],
         accent: "#EAB54A", art: "frame",
-        // a picture of the app (made by running it and coloring part of a page); no public address yet
-        site: { address: "A&G Studio", shot: "assets/sites/agstudio" },
+        // drawn in code (tools/films/films.html, film "ksA"), with its words and its name in the picture
+        film: { src: "assets/films/kidsstudio", word: false },
         link: { label: "", href: "" },                        // TODO: the app's address, if you want visitors to open it
-        frame: 3, print: "#F4F1EA", ink: "dark", logo: "assets/logos/agstudio.webp",
+        frame: 3, print: "#F4F1EA", ink: "dark", logo: "assets/logos/kidsstudio.webp",
       },
       {
         id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",
