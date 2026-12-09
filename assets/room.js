@@ -620,10 +620,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
         <ul><li>Morning check-in</li><li>Send the invoice</li><li>Restock the kit</li><li>Guitar, 20 minutes</li></ul>
         <div class="a-noise"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>`,
-    record: s => s.song
-      ? `<div class="art record song"><img class="a-cover" src="${esc(s.song.cover)}" alt="Cover of ${esc(s.song.title)}">
-          <p class="a-title">${esc(s.song.title)}</p><p class="a-label">First song · ${esc(s.song.length)}</p><div class="a-prog"><i></i></div></div>`
-      : `<div class="art record"><div class="a-disc"><i></i></div><p class="a-label">Side A · first songs</p></div>`,
+    record: `<div class="art record"><div class="a-disc"><i></i></div><p class="a-label">Side A · first songs</p></div>`,
     frame: `<div class="art frame"><div class="a-studs"><i></i><i></i><i></i><i></i></div><p class="a-label">Framing</p></div>`,
     browser: `<div class="art browser"><div class="a-bar"><i></i><i></i><i></i></div><div class="a-page"><b></b><span></span><span></span><em></em><em></em><em></em></div></div>`,
     hello: s => s.photo
@@ -637,20 +634,43 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   let sound = false;                                               // films are silent until the visitor asks
   const soundHTML = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/>${sound
     ? `<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>` : `<path d="m16 9.5 5 5m0-5-5 5"/>`}</svg>Sound ${sound ? "on" : "off"}`;
-  // A project's song plays from one player. It starts only when the visitor presses Play, and stops when they leave its screen.
+  // A project's songs play from one player. A song starts only when the visitor presses Play, the next one follows it,
+  // and the music stops when they leave its screen.
   const tune = new Audio();
   tune.preload = "none";
-  const playHTML = () => `<svg viewBox="0 0 24 24" aria-hidden="true">${tune.paused
-    ? `<path d="M8 5.5v13l10-6.5z"/>` : `<path d="M8.5 5.5v13M15.5 5.5v13"/>`}</svg>${tune.paused ? "Play song" : "Pause"}`;
+  const track = s => s.songs[s.at || 0];
+  const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const ICON = {
+    play: `<path d="M8 5.5v13l10-6.5z"/>`, pause: `<path d="M8.5 5.5v13M15.5 5.5v13"/>`,
+    prev: `<path d="M17.5 6v12L9 12zM6.5 6v12"/>`, next: `<path d="M6.5 6v12l8.5-6zM17.5 6v12"/>`,
+  };
+  const playHTML = () => `<svg viewBox="0 0 24 24" aria-hidden="true">${tune.paused ? ICON.play : ICON.pause}</svg>${tune.paused ? "Play" : "Pause"}`;
   function tuneState() {
     const b = $(".c-play", caption);
     if (b) { b.setAttribute("aria-pressed", !tune.paused); b.innerHTML = playHTML(); }
-    $$(".art.song").forEach(a => a.classList.toggle("is-playing", !tune.paused));
+    $$(".p-music").forEach(a => a.classList.toggle("is-playing", !tune.paused));
   }
-  ["play", "pause", "ended"].forEach(ev => tune.addEventListener(ev, tuneState));
-  tune.addEventListener("timeupdate", () => $$(".art.song .a-prog i").forEach(i => {
-    i.style.transform = `scaleX(${tune.duration ? tune.currentTime / tune.duration : 0})`;
+  ["play", "pause"].forEach(ev => tune.addEventListener(ev, tuneState));
+  tune.addEventListener("timeupdate", () => $$(".p-music").forEach(m => {
+    $(".m-prog i", m).style.transform = `scaleX(${tune.duration ? tune.currentTime / tune.duration : 0})`;
+    $("[data-m-at]", m).textContent = clock(tune.currentTime);
   }));
+  // put another song on the screen, and keep playing if music was playing
+  function cue(s, to, play) {
+    const going = play || !tune.paused;
+    tune.pause();
+    s.at = (to + s.songs.length) % s.songs.length;
+    tune.src = track(s).src;
+    s.room.panel.innerHTML = panelHTML(s);
+    if (slides[index] === s && scene === s.room.id) caption.innerHTML = captionHTML(s);
+    if (going) { const p = tune.play(); if (p) p.catch(() => {}); }
+  }
+  tune.addEventListener("ended", () => {
+    const s = slides[index];
+    if (s.songs && s.songs.length > 1) return cue(s, (s.at || 0) + 1, true);
+    tune.currentTime = 0;
+    tuneState();
+  });
   function panelHTML(s, plain) {
     let i = 0;
     // a project with a live site shows the site itself, in a slim browser window. With a highlight reel,
@@ -665,6 +685,25 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
         ${(s.film.lines || []).map(([at, words]) => `<p class="f-line" data-at="${at}">${esc(words)}</p>`).join("")}
         ${s.film.last ? `<p class="f-line f-last">${esc(s.film.last)}</p>` : ""}
       </div>`;
+    // The music screen: the song that is up, big, with its cover behind it out of focus, and the others on a shelf below.
+    if (s.songs && !plain) {
+      const g = track(s), n = s.songs.length, at = s.at || 0;
+      return `<div class="p-music${tune.paused ? "" : " is-playing"}">
+        <img class="m-back" src="${esc(g.cover)}" alt="">
+        <div class="m-top"><p class="p-eyebrow"><i></i>${esc(s.eyebrow)}</p><p class="m-count">${n > 1 ? `${at + 1} of ${n}` : "1 song"}</p></div>
+        <div class="m-now">
+          <img class="m-cover" src="${esc(g.cover)}" alt="Cover of ${esc(g.title)}">
+          <div class="m-text">
+            ${g.kicker ? `<p class="m-kicker">${esc(g.kicker)}</p>` : ""}
+            <h2 class="m-title">${esc(g.title)}</h2>
+            <p class="m-note">${esc(g.note || "")}</p>
+            <div class="m-prog"><i></i></div>
+            <p class="m-meta"><span data-m-at>0:00</span><span>${esc(g.length)}</span></p>
+          </div>
+        </div>
+        ${n > 1 ? `<ol class="m-shelf">${s.songs.map((o, i) => `<li${i === at ? ` class="on"` : ""}><img src="${esc(o.cover)}" alt=""><span>${esc(o.title)}</span></li>`).join("")}</ol>` : ""}
+      </div>`;
+    }
     if (s.site && !plain) return `<div class="p-site">
         <div class="s-bar"><i></i><i></i><i></i><span class="s-url">${esc(s.site.address)}</span><em>${esc(s.eyebrow)}</em></div>
         <picture class="s-page">${film ? "" : `<source media="(max-aspect-ratio: 11/10)" srcset="${esc(s.site.shot)}-narrow.webp">`}
@@ -698,8 +737,11 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
       <p class="c-body">${esc(s.body)}</p>${link}${audible(s)
-        ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}${s.song
-        ? `<button class="c-sound c-play" type="button" aria-pressed="${!tune.paused}">${playHTML()}</button>` : ""}</div>`;
+        ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}${s.songs
+        ? `<p class="c-now"><b>${esc(track(s).title)}</b> · ${esc(track(s).length)}</p><p class="c-body c-note">${esc(track(s).note || "")}</p>
+          <div class="c-deck">${s.songs.length > 1 ? `<button class="c-sound c-skip" type="button" data-skip="-1" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.prev}</svg></button>` : ""}
+          <button class="c-sound c-play" type="button" aria-pressed="${!tune.paused}">${playHTML()}</button>
+          ${s.songs.length > 1 ? `<button class="c-sound c-skip" type="button" data-skip="1" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.next}</svg></button>` : ""}</div>` : ""}</div>`;
   }
 
   // Show a project on its room's screen. (Getting to another room is go()'s job.)
@@ -713,7 +755,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       r.glow.style.setProperty("--accent", s.accent);
       r.panel.innerHTML = panelHTML(s);
       // if the picture of the site can't be fetched, the screen falls back to the project's own words
-      const pic = $(".s-page img, .f-still, .p-photo img", r.panel);
+      const pic = $(".s-page img, .f-still, .p-photo img, .m-cover", r.panel);
       if (pic) pic.addEventListener("error", () => { if (r.cur === s.n) r.panel.innerHTML = panelHTML(s, true); });
       // Its highlight reel fades in over the picture once it is really playing, and bows out if it can't.
       // The reel opens on the same view as the picture, so at the end it dissolves back to the picture and starts over.
@@ -755,7 +797,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   function reels() {
     // a song stops when you leave the screen it plays from
     const here = slides[index];
-    if (!tune.paused && !(here && here.song && here.room.id === scene && !document.hidden)) tune.pause();
+    if (!tune.paused && !(here && here.songs && here.room.id === scene && !document.hidden)) tune.pause();
     ROOMS.forEach(r => $$(".s-reel", r.panel).forEach(v => {
       if (scene !== r.id || document.hidden) return v.pause();
       v.muted = !(sound && (v.closest(".p-film") || v.hasAttribute("data-sound")));
@@ -767,10 +809,11 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   caption.addEventListener("click", e => {
     const b = e.target.closest(".c-sound");
     if (!b) return;
+    const s = slides[index];
+    if (b.dataset.skip && s.songs) return cue(s, (s.at || 0) + +b.dataset.skip);
     if (b.classList.contains("c-play")) {
-      const song = slides[index].song;
-      if (!song) return;
-      if (!tune.src.endsWith(song.src)) tune.src = song.src;
+      if (!s.songs) return;
+      if (!tune.src.endsWith(track(s).src)) tune.src = track(s).src;
       if (tune.paused) { const p = tune.play(); if (p) p.catch(() => {}); } else tune.pause();
       return;
     }
