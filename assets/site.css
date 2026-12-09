@@ -240,6 +240,45 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-portrait .s-reel { height: calc(100% - 92px); }
 .screen:has(.p-site)::after { box-shadow: inset 0 0 0 3px #060606, inset 0 0 46px rgba(0, 0, 0, .2); }   /* a bright page needs less falloff */
 /* a product film on the screen: the film, its lines of words over it, and the wordmark that lands under the closing mark */
+/* The music screen: a carousel of covers. The song that is up stands in the middle, the others step back on either
+   side, its name and a few words about it sit underneath, and its cover fills the screen behind, out of focus. */
+.p-music { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 34px 56px 30px; overflow: hidden; background: #0d0d0e; animation: tune .7s ease both; }
+.m-back { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(46px) saturate(1.2); opacity: .85; }
+.p-music::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(120% 90% at 50% 40%, rgba(10, 10, 11, .34), rgba(10, 10, 11, .66)); }
+.p-music > :not(.m-back) { position: relative; z-index: 2; }
+.m-top { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.m-count { font-size: 22px; color: rgba(244, 240, 233, .6); }
+.m-reel { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; perspective: 1500px; }
+.m-reel li {
+  --d: 0; --a: 0;
+  position: absolute; left: 50%; top: 50%; width: 344px; height: 344px; margin: -172px 0 0 -172px;
+  border-radius: 16px; overflow: hidden; background: #111112;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .09);
+  transform: translateX(calc(var(--d) * 262px - var(--d) * var(--a) * 26px)) scale(calc(1 - var(--a) * .2)) rotateY(calc(var(--d) * -22deg));
+  transition: transform .6s cubic-bezier(.23, 1, .32, 1), opacity .45s ease;
+}
+.m-reel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.m-reel .m-empty { background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); backdrop-filter: blur(6px); }
+.m-text { flex: none; text-align: center; transition: opacity .2s ease; }
+.m-text.is-out { opacity: 0; }
+.m-kicker { font-size: 20px; color: var(--accent); min-height: 1.3em; }
+.m-title { margin-top: 2px; font-size: 46px; font-weight: 400; line-height: 1.08; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-note { margin: 8px auto 0; max-width: 34em; font-size: 21px; line-height: 1.34; color: rgba(244, 240, 233, .74); text-wrap: balance; }
+.m-bar { display: flex; align-items: center; gap: 16px; width: 520px; margin: 16px auto 0; font-size: 18px; font-variant-numeric: tabular-nums; color: rgba(244, 240, 233, .6); }
+.m-prog { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.m-prog i { display: block; height: 100%; background: #f4f0e9; transform: scaleX(0); transform-origin: left; }
+.screen:has(.p-music)::after { box-shadow: inset 0 0 0 3px #060606, inset 0 0 46px rgba(0, 0, 0, .2); }
+/* phones: the covers and the song's name; the caption sheet carries the words about it */
+.is-portrait .p-music { padding: 44px 60px 40px; }
+.is-portrait .p-music .p-eyebrow { font-size: 40px; }
+.is-portrait .m-count { font-size: 34px; }
+.is-portrait .m-kicker { font-size: 32px; }
+.is-portrait .m-title { font-size: 68px; }
+.is-portrait .m-note { display: none; }
+.is-portrait .m-reel { transform: scale(.8); }
+.is-portrait .m-bar { width: 640px; margin-top: 22px; font-size: 30px; }
+.is-portrait .m-prog { height: 6px; }
+
 .p-film { position: absolute; inset: 0; background: #08090a; animation: tune .7s ease both; }
 .p-film > * { transition: opacity .5s ease; }
 .p-film img, .p-film .s-reel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -320,13 +359,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .a-disc i { width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle, #111 0 7px, var(--accent) 8px); }
 @keyframes spin { to { transform: rotate(1turn); } }
-/* a song: its cover, its name, and a line that fills as it plays */
-.song { padding: 22px 22px 24px; text-align: left; }
-.a-cover { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: #0b0b0c; }
-.a-title { margin-top: 20px; font-size: 28px; font-weight: 500; letter-spacing: -.01em; line-height: 1.15; text-wrap: balance; }
-.song .a-label { margin-top: 6px; }
-.a-prog { height: 3px; margin-top: 18px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
-.a-prog i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 
 .frame { text-align: center; }
 .a-studs { height: 250px; margin-bottom: 20px; display: flex; justify-content: space-between; border: 3px dashed rgba(244, 240, 233, .34); border-radius: 8px; padding: 0 16%; }
@@ -447,7 +479,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .c-sound[aria-pressed="true"] { color: var(--fg); border-color: currentColor; }
 .c-sound svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .c-link + .c-sound { margin-left: 8px; }
-.c-play svg { fill: currentColor; stroke-width: 1.4; }
+.c-play svg, .c-skip svg { fill: currentColor; stroke-width: 1.4; }
+.c-now { margin-top: 8px; font-size: 15px; color: var(--fg-soft); text-wrap: balance; }
+.c-now b { font-weight: 500; color: var(--fg); }
+.c-deck { display: flex; gap: 8px; }
+.c-skip { padding: 7px 10px; }
+.room.is-portrait .c-note { display: block; }
 .is-close .caption { opacity: 0; transform: translateY(10px); pointer-events: none; }
 
 .dock { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; }
@@ -565,6 +602,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- calmer for people who ask for less motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .m-reel li, .m-text { transition: none; }
   .drift, .rise, .p-site, .board li, .board li::before, .a-noise i, .a-disc, .a-page > *, .door::before, .frames.deal .print { animation: none; }
   .camera, .btn, .btn svg, .print { transition: none; }
   .shot, .stage, body, .surface, .glow, .veil { transition-duration: .3s; }

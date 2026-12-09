@@ -25,6 +25,8 @@
     art       the small live piece on the right of the screen:
               "eta", "board", "record", "frame", "browser" or "hello"
     link      { label, href }. Leave href "" to hide the button.
+    songs     (the music project) the songs on its screen: see the notes beside them. The screen then
+              shows one song at a time with its cover, and the card has the Play button.
     site      for a project that is live on the web: { address, shot, reel }. The screen then
               shows the site itself instead of the headline. "shot" is the picture of it,
               and "reel: true" plays a short scroll through it. Both are made with
@@ -130,16 +132,37 @@ window.ROOMS = [
     id: "creative", label: "Creative room", short: "Creative",
     items: [
       {
-        id: "music", name: "Music", eyebrow: "Music",
+        id: "music", name: "My music", eyebrow: "My music",
         headline: ["Every genre.", "First songs."],
-        line: "Guitar, voice and Suno. My first song is here to play.",
-        body: "I love music of every kind and I play guitar. This is where my songs live, shaped in Suno. The first one is The Quiet Has Your Measure.",
-        stats: [["Guitar", "written on"], ["Suno", "shaped in"], ["All", "genres"]],
+        line: "Songs I'm making with guitar, voice and Suno.",
+        body: "I love music of every kind and I play guitar. These are my songs, shaped in Suno. Press Play to listen.",
+        stats: [["First", "song"], ["Suno", "shaped in"], ["All", "genres"]],
         accent: "#D3A0A8", art: "record",
-        // the song that plays from this screen: its cover is the picture, the Play button is on the card
-        song: { title: "The Quiet Has Your Measure", src: "assets/songs/the-quiet-has-your-measure.mp3", cover: "assets/songs/the-quiet-has-your-measure.webp", length: "4:38" },
+        // The songs on this screen, in order. Each has its cover (a square picture) and its MP3 in assets/songs,
+        // its length, a small label above its name ("kicker") and a few words about it ("note").
+        // The covers stand in a carousel. With two or more songs, back and next buttons appear on the card.
+        songs: [
+          {
+            title: "The Quiet Has Your Measure", length: "4:38", kicker: "First song",
+            note: "About the small habits that stay after someone is gone: a cup by the sink, a porch light left on, coffee for one.",   // TODO: your own words
+            src: "assets/songs/the-quiet-has-your-measure.mp3", cover: "assets/songs/the-quiet-has-your-measure.webp",
+          },
+        ],
         link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
-        frame: 1, print: "#B47C85", ink: "dark",
+        frame: 1, title: "My music", print: "#1B1A19", ink: "light",
+        picture: "assets/songs/the-quiet-has-your-measure.webp",   // the print shows this cover; swap it for any song's
+      },
+      {
+        id: "agstudio", name: "A&G Studio", eyebrow: "For my kids",
+        headline: ["A studio", "for my kids."],
+        line: "A creativity app I built for my two kids: color by number, letters, memory, stickers and drawing.",
+        body: "My kids wanted an app of their own, so I built one. They color by number, trace letters, play memory, make sticker scenes and save their pictures to a gallery. It installs on the iPad like any other app.",
+        stats: [["6", "activities"], ["iPad", "made for"], ["2", "testers at home"]],
+        accent: "#EAB54A", art: "frame",
+        // a picture of the app (made by running it and coloring part of a page); no public address yet
+        site: { address: "A&G Studio", shot: "assets/sites/agstudio" },
+        link: { label: "", href: "" },                        // TODO: the app's address, if you want visitors to open it
+        frame: 3, print: "#F4F1EA", ink: "dark", logo: "assets/logos/agstudio.webp",
       },
       {
         id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",
