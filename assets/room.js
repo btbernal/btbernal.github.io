@@ -620,7 +620,10 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
         <ul><li>Morning check-in</li><li>Send the invoice</li><li>Restock the kit</li><li>Guitar, 20 minutes</li></ul>
         <div class="a-noise"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>`,
-    record: `<div class="art record"><div class="a-disc"><i></i></div><p class="a-label">Side A · first songs</p></div>`,
+    record: s => s.song
+      ? `<div class="art record song"><img class="a-cover" src="${esc(s.song.cover)}" alt="Cover of ${esc(s.song.title)}">
+          <p class="a-title">${esc(s.song.title)}</p><p class="a-label">First song · ${esc(s.song.length)}</p><div class="a-prog"><i></i></div></div>`
+      : `<div class="art record"><div class="a-disc"><i></i></div><p class="a-label">Side A · first songs</p></div>`,
     frame: `<div class="art frame"><div class="a-studs"><i></i><i></i><i></i><i></i></div><p class="a-label">Framing</p></div>`,
     browser: `<div class="art browser"><div class="a-bar"><i></i><i></i><i></i></div><div class="a-page"><b></b><span></span><span></span><em></em><em></em><em></em></div></div>`,
     hello: s => s.photo
@@ -634,6 +637,20 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   let sound = false;                                               // films are silent until the visitor asks
   const soundHTML = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/>${sound
     ? `<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>` : `<path d="m16 9.5 5 5m0-5-5 5"/>`}</svg>Sound ${sound ? "on" : "off"}`;
+  // A project's song plays from one player. It starts only when the visitor presses Play, and stops when they leave its screen.
+  const tune = new Audio();
+  tune.preload = "none";
+  const playHTML = () => `<svg viewBox="0 0 24 24" aria-hidden="true">${tune.paused
+    ? `<path d="M8 5.5v13l10-6.5z"/>` : `<path d="M8.5 5.5v13M15.5 5.5v13"/>`}</svg>${tune.paused ? "Play song" : "Pause"}`;
+  function tuneState() {
+    const b = $(".c-play", caption);
+    if (b) { b.setAttribute("aria-pressed", !tune.paused); b.innerHTML = playHTML(); }
+    $$(".art.song").forEach(a => a.classList.toggle("is-playing", !tune.paused));
+  }
+  ["play", "pause", "ended"].forEach(ev => tune.addEventListener(ev, tuneState));
+  tune.addEventListener("timeupdate", () => $$(".art.song .a-prog i").forEach(i => {
+    i.style.transform = `scaleX(${tune.duration ? tune.currentTime / tune.duration : 0})`;
+  }));
   function panelHTML(s, plain) {
     let i = 0;
     // a project with a live site shows the site itself, in a slim browser window. With a highlight reel,
@@ -681,7 +698,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
       <p class="c-body">${esc(s.body)}</p>${link}${audible(s)
-        ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}</div>`;
+        ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}${s.song
+        ? `<button class="c-sound c-play" type="button" aria-pressed="${!tune.paused}">${playHTML()}</button>` : ""}</div>`;
   }
 
   // Show a project on its room's screen. (Getting to another room is go()'s job.)
@@ -735,6 +753,9 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   }
   // a site's highlight reel runs only while you are standing in its room
   function reels() {
+    // a song stops when you leave the screen it plays from
+    const here = slides[index];
+    if (!tune.paused && !(here && here.song && here.room.id === scene && !document.hidden)) tune.pause();
     ROOMS.forEach(r => $$(".s-reel", r.panel).forEach(v => {
       if (scene !== r.id || document.hidden) return v.pause();
       v.muted = !(sound && (v.closest(".p-film") || v.hasAttribute("data-sound")));
@@ -746,6 +767,13 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   caption.addEventListener("click", e => {
     const b = e.target.closest(".c-sound");
     if (!b) return;
+    if (b.classList.contains("c-play")) {
+      const song = slides[index].song;
+      if (!song) return;
+      if (!tune.src.endsWith(song.src)) tune.src = song.src;
+      if (tune.paused) { const p = tune.play(); if (p) p.catch(() => {}); } else tune.pause();
+      return;
+    }
     sound = !sound;
     b.setAttribute("aria-pressed", sound);
     b.innerHTML = soundHTML();

@@ -320,6 +320,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .a-disc i { width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle, #111 0 7px, var(--accent) 8px); }
 @keyframes spin { to { transform: rotate(1turn); } }
+/* a song: its cover, its name, and a line that fills as it plays */
+.song { padding: 22px 22px 24px; text-align: left; }
+.a-cover { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: #0b0b0c; }
+.a-title { margin-top: 20px; font-size: 28px; font-weight: 500; letter-spacing: -.01em; line-height: 1.15; text-wrap: balance; }
+.song .a-label { margin-top: 6px; }
+.a-prog { height: 3px; margin-top: 18px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.a-prog i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 
 .frame { text-align: center; }
 .a-studs { height: 250px; margin-bottom: 20px; display: flex; justify-content: space-between; border: 3px dashed rgba(244, 240, 233, .34); border-radius: 8px; padding: 0 16%; }
@@ -440,6 +447,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .c-sound[aria-pressed="true"] { color: var(--fg); border-color: currentColor; }
 .c-sound svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .c-link + .c-sound { margin-left: 8px; }
+.c-play svg { fill: currentColor; stroke-width: 1.4; }
 .is-close .caption { opacity: 0; transform: translateY(10px); pointer-events: none; }
 
 .dock { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; }

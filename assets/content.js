@@ -132,10 +132,12 @@ window.ROOMS = [
       {
         id: "music", name: "Music", eyebrow: "Music",
         headline: ["Every genre.", "First songs."],
-        line: "Guitar, voice and Suno. My first songs are in progress.",
-        body: "I love music of every kind and I play guitar. This is where my first songs will live, written on guitar and shaped in Suno.",
+        line: "Guitar, voice and Suno. My first song is here to play.",
+        body: "I love music of every kind and I play guitar. This is where my songs live, shaped in Suno. The first one is The Quiet Has Your Measure.",
         stats: [["Guitar", "written on"], ["Suno", "shaped in"], ["All", "genres"]],
         accent: "#D3A0A8", art: "record",
+        // the song that plays from this screen: its cover is the picture, the Play button is on the card
+        song: { title: "The Quiet Has Your Measure", src: "assets/songs/the-quiet-has-your-measure.mp3", cover: "assets/songs/the-quiet-has-your-measure.webp", length: "4:38" },
         link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
         frame: 1, print: "#B47C85", ink: "dark",
       },
