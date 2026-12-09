@@ -655,13 +655,44 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     $(".m-prog i", m).style.transform = `scaleX(${tune.duration ? tune.currentTime / tune.duration : 0})`;
     $("[data-m-at]", m).textContent = clock(tune.currentTime);
   }));
+  // The carousel: every cover sits a number of places from the middle (its --d), and a song away from the middle is
+  // smaller, turned and dimmer. Two empty sleeves stand at each end, so the shelf never looks bare.
+  const SLEEVES = 2;
+  function reel(s, m) {
+    const at = s.at || 0;
+    $$(".m-reel li", m).forEach((li, i) => {
+      const d = i - SLEEVES - at, a = Math.abs(d);
+      li.style.setProperty("--d", d);
+      li.style.setProperty("--a", a);
+      li.style.zIndex = 10 - a;
+      li.style.opacity = a > 2 ? 0 : li.classList.contains("m-empty") ? .8 - a * .2 : 1 - a * .3;
+      li.classList.toggle("on", !d);
+    });
+  }
   // put another song on the screen, and keep playing if music was playing
   function cue(s, to, play) {
     const going = play || !tune.paused;
     tune.pause();
     s.at = (to + s.songs.length) % s.songs.length;
-    tune.src = track(s).src;
-    s.room.panel.innerHTML = panelHTML(s);
+    const g = track(s), m = $(".p-music", s.room.panel);
+    tune.src = g.src;
+    if (m) {   // the covers slide over, and the words change once they are out of sight
+      reel(s, m);
+      $(".m-back", m).src = g.cover;
+      $(".m-count", m).textContent = `${s.at + 1} of ${s.songs.length}`;
+      const text = $(".m-text", m);
+      text.classList.add("is-out");
+      setTimeout(() => {
+        if (track(s) !== g) return;
+        $(".m-kicker", m).textContent = g.kicker || "";
+        $(".m-title", m).textContent = g.title;
+        $(".m-note", m).textContent = g.note || "";
+        $("[data-m-len]", m).textContent = g.length;
+        $("[data-m-at]", m).textContent = "0:00";
+        $(".m-prog i", m).style.transform = "scaleX(0)";
+        text.classList.remove("is-out");
+      }, reduced ? 0 : 220);
+    } else s.room.panel.innerHTML = panelHTML(s);
     if (slides[index] === s && scene === s.room.id) caption.innerHTML = captionHTML(s);
     if (going) { const p = tune.play(); if (p) p.catch(() => {}); }
   }
@@ -685,23 +716,20 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
         ${(s.film.lines || []).map(([at, words]) => `<p class="f-line" data-at="${at}">${esc(words)}</p>`).join("")}
         ${s.film.last ? `<p class="f-line f-last">${esc(s.film.last)}</p>` : ""}
       </div>`;
-    // The music screen: the song that is up, big, with its cover behind it out of focus, and the others on a shelf below.
+    // The music screen: a carousel of covers with the song that is up in the middle, its name and a few words
+    // about it underneath, and its cover behind everything, out of focus.
     if (s.songs && !plain) {
-      const g = track(s), n = s.songs.length, at = s.at || 0;
+      const g = track(s), n = s.songs.length, at = s.at || 0, empty = `<li class="m-empty" aria-hidden="true"></li>`.repeat(SLEEVES);
       return `<div class="p-music${tune.paused ? "" : " is-playing"}">
         <img class="m-back" src="${esc(g.cover)}" alt="">
         <div class="m-top"><p class="p-eyebrow"><i></i>${esc(s.eyebrow)}</p><p class="m-count">${n > 1 ? `${at + 1} of ${n}` : "1 song"}</p></div>
-        <div class="m-now">
-          <img class="m-cover" src="${esc(g.cover)}" alt="Cover of ${esc(g.title)}">
-          <div class="m-text">
-            ${g.kicker ? `<p class="m-kicker">${esc(g.kicker)}</p>` : ""}
-            <h2 class="m-title">${esc(g.title)}</h2>
-            <p class="m-note">${esc(g.note || "")}</p>
-            <div class="m-prog"><i></i></div>
-            <p class="m-meta"><span data-m-at>0:00</span><span>${esc(g.length)}</span></p>
-          </div>
+        <ol class="m-reel">${empty}${s.songs.map(o => `<li><img src="${esc(o.cover)}" alt="Cover of ${esc(o.title)}"></li>`).join("")}${empty}</ol>
+        <div class="m-text">
+          <p class="m-kicker">${esc(g.kicker || "")}</p>
+          <h2 class="m-title">${esc(g.title)}</h2>
+          <p class="m-note">${esc(g.note || "")}</p>
+          <div class="m-bar"><span data-m-at>0:00</span><div class="m-prog"><i></i></div><span data-m-len>${esc(g.length)}</span></div>
         </div>
-        ${n > 1 ? `<ol class="m-shelf">${s.songs.map((o, i) => `<li${i === at ? ` class="on"` : ""}><img src="${esc(o.cover)}" alt=""><span>${esc(o.title)}</span></li>`).join("")}</ol>` : ""}
       </div>`;
     }
     if (s.site && !plain) return `<div class="p-site">
@@ -754,8 +782,9 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       r.screen.style.setProperty("--accent", s.accent);
       r.glow.style.setProperty("--accent", s.accent);
       r.panel.innerHTML = panelHTML(s);
+      if (s.songs && $(".p-music", r.panel)) reel(s, $(".p-music", r.panel));
       // if the picture of the site can't be fetched, the screen falls back to the project's own words
-      const pic = $(".s-page img, .f-still, .p-photo img, .m-cover", r.panel);
+      const pic = $(".s-page img, .f-still, .p-photo img, .m-reel .on img", r.panel);
       if (pic) pic.addEventListener("error", () => { if (r.cur === s.n) r.panel.innerHTML = panelHTML(s, true); });
       // Its highlight reel fades in over the picture once it is really playing, and bows out if it can't.
       // The reel opens on the same view as the picture, so at the end it dissolves back to the picture and starts over.

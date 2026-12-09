@@ -140,7 +140,7 @@ window.ROOMS = [
         accent: "#D3A0A8", art: "record",
         // The songs on this screen, in order. Each has its cover (a square picture) and its MP3 in assets/songs,
         // its length, a small label above its name ("kicker") and a few words about it ("note").
-        // With two or more songs, back and next buttons and a shelf of covers appear.
+        // The covers stand in a carousel. With two or more songs, back and next buttons appear on the card.
         songs: [
           {
             title: "The Quiet Has Your Measure", length: "4:38", kicker: "First song",
@@ -149,7 +149,8 @@ window.ROOMS = [
           },
         ],
         link: { label: "Listen on Suno", href: "" },          // TODO: suno.com/@you
-        frame: 1, title: "My music", print: "#B47C85", ink: "dark",
+        frame: 1, title: "My music", print: "#1B1A19", ink: "light",
+        picture: "assets/songs/the-quiet-has-your-measure.webp",   // the print shows this cover; swap it for any song's
       },
       {
         id: "agstudio", name: "A&G Studio", eyebrow: "For my kids",
