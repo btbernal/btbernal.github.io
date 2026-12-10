@@ -738,14 +738,20 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
           <img src="${esc(s.site.shot)}-wide.webp" alt="The ${esc(s.site.address)} home page. ${esc(s.line)}"></picture>
         ${film ? `<video class="s-reel" src="${esc(s.site.shot)}-reel.mp4"${s.site.sound ? " data-sound" : ""} muted playsinline preload="none" aria-hidden="true"></video>` : ""}
       </div>`;
-    // The about screen: the words on the left, a round portrait on the right.
-    if (s.art === "hello" && s.photo && !plain) return `<div class="p-copy">
-        <p class="p-eyebrow rise" style="--i:${i++}"><i></i>${esc(s.eyebrow)}</p>
-        <h2 class="p-head">${s.headline.map(l => `<span class="rise" style="--i:${i++}">${esc(l)}</span>`).join("")}</h2>
-        <p class="p-line rise" style="--i:${i++}">${esc(s.line)}</p>
-        <dl class="p-facts">${(s.facts || s.stats).map(([a, b]) => `<div class="rise" style="--i:${i++}"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
-      </div>
-      <div class="p-photo"><img src="${esc(s.photo)}" alt="${esc(SITE.name)}"></div>`;
+    // The about screen: the words on the left, the portrait standing in a disc on the right (his head
+    // rises out of it), and along the bottom a row of cards, each a door to one of the things he builds.
+    if (s.art === "hello" && s.photo && !plain) return `<div class="p-about">
+        <div class="ab-hero">
+          <div class="p-copy">
+            <p class="p-eyebrow rise" style="--i:${i++}"><i></i>${esc(s.eyebrow)}</p>
+            <h2 class="p-head">${s.headline.map(l => `<span class="rise" style="--i:${i++}">${esc(l)}</span>`).join("")}</h2>
+            <p class="p-line rise" style="--i:${i++}">${esc(s.line)}</p>
+          </div>
+          <div class="p-photo"><span class="ab-cut"><img src="${esc(s.photo)}" alt="${esc(SITE.name)}"></span>${s.note
+            ? `<p class="ab-note rise" style="--i:${i + 1}"><b>${esc(s.note[0])}</b><span>${esc(s.note[1])}</span></p>` : ""}</div>
+        </div>
+        ${cardsHTML(s, "ab", i)}
+      </div>`;
     const art = typeof ART[s.art] === "function" ? ART[s.art](plain ? { ...s, photo: "" } : s) : ART[s.art] || "";
     return `<div class="p-copy">
         <p class="p-eyebrow rise" style="--i:${i++}"><i></i>${esc(s.eyebrow)}</p>
@@ -754,6 +760,18 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
         <dl class="p-stats rise" style="--i:${i++}">${s.stats.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
       </div>
       <div class="p-art rise" style="--i:3">${art}</div>`;
+  }
+
+  // The about project's cards: a picture, a small tag and a title, each a button that walks to that project.
+  // They sit on the screen on a computer ("ab") and on the sheet on a phone ("c").
+  function cardsHTML(s, kind, i = 0) {
+    const cards = (s.cards || []).filter(c => SCENES.includes(c.to) || slides.some(o => o.id === c.to));
+    if (!cards.length) return "";
+    return `<div class="${kind}-row">${s.cardsLabel ? `<p class="${kind}-label rise" style="--i:${i++}">${esc(s.cardsLabel)}</p>` : ""}
+      <div class="${kind}-cards">${cards.map(c => `<button type="button" class="${kind}-card rise" style="--i:${i++}" data-go="${esc(c.to)}">
+        <img src="${esc(c.image)}" alt="" loading="lazy">
+        <span><small>${esc(c.tag)}</small><b>${esc(c.title)}</b></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`).join("")}</div></div>`;
   }
 
   function captionHTML(s) {
@@ -765,7 +783,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       <h2>${esc(s.name)}</h2>
       <p class="c-line">${esc(s.line)}</p>
       <p class="c-body">${esc(s.body)}</p>${link}${audible(s)
-        ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}${s.songs
+        ? `<button class="c-sound" type="button" aria-pressed="${sound}">${soundHTML()}</button>` : ""}${s.photo ? cardsHTML(s, "c") : ""}${s.songs
         ? `<p class="c-now"><b>${esc(track(s).title)}</b> · ${esc(track(s).length)}</p><p class="c-body c-note">${esc(track(s).note || "")}</p>
           <div class="c-deck">${s.songs.length > 1 ? `<button class="c-sound c-skip" type="button" data-skip="-1" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.prev}</svg></button>` : ""}
           <button class="c-sound c-play" type="button" aria-pressed="${!tune.paused}">${playHTML()}</button>
@@ -836,6 +854,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     }));
   }
   caption.addEventListener("click", e => {
+    const card = e.target.closest("[data-go]");
+    if (card) return nav(card.dataset.go);
     const b = e.target.closest(".c-sound");
     if (!b) return;
     const s = slides[index];
@@ -871,8 +891,14 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   $("#next").addEventListener("click", () => step(1));
   $("#zoom").addEventListener("click", () => setZoom(!zoomed));
   ROOMS.forEach(r => {
-    r.screen.addEventListener("click", () => setZoom(!zoomed));
-    r.screen.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setZoom(!zoomed); } });
+    // a card on the screen is a door to another project; anywhere else on the screen steps closer or back
+    r.screen.addEventListener("click", e => {
+      const card = e.target.closest("[data-go]");
+      card ? nav(card.dataset.go) : setZoom(!zoomed);
+    });
+    r.screen.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-go]")) { e.preventDefault(); setZoom(!zoomed); }
+    });
   });
 
   addEventListener("keydown", e => {

@@ -138,7 +138,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .print:has(.f-pic) .f-in { background: linear-gradient(rgba(14, 11, 8, .5), rgba(14, 11, 8, 0) 28%, rgba(14, 11, 8, 0) 46%, rgba(14, 11, 8, .74)); }
 /* the about print: the round portrait between the room's name and the title */
 .f-face {
-  position: absolute; left: 50%; top: 46%; width: 54cqmin; aspect-ratio: 1; border-radius: 50%; object-fit: cover;
+  position: absolute; left: 50%; top: 46%; width: 54cqmin; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #d8cdbb;
   transform: translate(-50%, -50%); filter: brightness(calc(1 - var(--shade) * .7));
   box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); transition: filter 2.4s ease;
 }
@@ -209,21 +209,58 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .p-stats dd { font-size: 24px; color: rgba(244, 240, 233, .6); }
 .p-art { display: flex; align-items: flex-end; min-width: 0; }
 
-/* the about screen: the words on the left, a round portrait on the right */
-.panel:has(.p-photo) { grid-template-columns: minmax(0, 1fr) 400px; gap: 56px; padding: 56px 68px 50px 68px; }
-.p-photo {
-  align-self: center; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #0b0b0c;
-  outline: 2px solid color-mix(in srgb, var(--accent) 46%, transparent); outline-offset: 9px;
-  animation: tune .9s ease both;
+/* The about screen. Up top, the words on the left and the portrait on the right: he stands in a sand disc
+   with his head rising out of it, a fine ring around it and a small tag at its foot. Along the bottom, a row
+   of cards, each a door to something he builds. */
+.panel:has(.p-about) { display: block; padding: 0; }
+.p-about { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 42px 60px 38px; }
+.ab-hero { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--disc); gap: 64px; align-items: center; --disc: 276px; padding-right: 36px; }
+.p-about .p-copy { justify-content: center; }
+.p-about .p-head { margin-top: 14px; font-size: 80px; }
+.p-about .p-line { margin-top: 18px; max-width: 23.5em; font-size: 27px; text-wrap: pretty; }
+/* the disc, and the ring a little outside it */
+.p-photo { position: relative; width: var(--disc); height: calc(var(--disc) * 1.1); margin-top: calc(var(--disc) * -.04); animation: tune .9s ease both; }
+.p-photo::before { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--accent); }
+.p-photo::after {
+  content: ""; position: absolute; left: -15px; bottom: -15px; width: calc(100% + 30px); aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 40%, transparent); border-top-color: transparent; transform: rotate(38deg);
 }
-.p-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.panel:has(.p-photo) .p-head { margin-top: 20px; font-size: 80px; }
-.panel:has(.p-photo) .p-line { margin-top: 24px; max-width: none; font-size: 29px; text-wrap: pretty; }
-.p-facts { margin-top: auto; }
-.p-facts div { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: baseline; gap: 18px; padding: 13px 0; border-top: 1px solid rgba(244, 240, 233, .14); }
-.p-facts div:last-child { padding-bottom: 0; }
-.p-facts dt { font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
-.p-facts dd { font-size: 24px; color: rgba(244, 240, 233, .68); }
+/* The portrait's window is as wide as the disc and a tenth taller, so his head rises out of the top of it.
+   Its bottom corners are rounded to the disc's own curve, which is what tucks his shoulders inside. */
+.ab-cut { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 0 0 calc(var(--disc) / 2) calc(var(--disc) / 2); }
+.ab-cut img { position: absolute; left: -11%; top: -9.5%; width: 122%; max-width: none; }
+.ab-note {
+  position: absolute; z-index: 2; left: -92px; bottom: 2px; display: grid; padding: 9px 16px 10px; border-radius: 12px;
+  background: #f4f0e9; color: #1a1918; line-height: 1.2; box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+}
+.ab-note b { font-size: 24px; font-weight: 500; letter-spacing: -.01em; }
+.ab-note span { max-width: 9.5em; font-size: 17px; color: rgba(26, 25, 24, .68); }
+/* the cards: a picture, then a small tag over a title, and an arrow */
+.ab-label { display: flex; align-items: center; gap: 18px; margin: 14px 0 12px; font-size: 21px; color: rgba(244, 240, 233, .6); }
+.ab-label::after { content: ""; flex: 1; height: 1px; background: rgba(244, 240, 233, .14); }
+.ab-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.ab-card {
+  position: relative; display: block; overflow: hidden; text-align: left; border-radius: 12px; cursor: pointer;
+  background: #1d1e1f; box-shadow: inset 0 0 0 1px rgba(244, 240, 233, .12); transition: transform .25s var(--ease), box-shadow .25s ease;
+}
+.ab-card img { display: block; width: 100%; aspect-ratio: 348 / 122; object-fit: cover; }
+.ab-card span { display: grid; gap: 1px; padding: 11px 56px 13px 18px; }
+.ab-card small { font-size: 18px; color: var(--accent); }
+.ab-card b { font-size: 24px; font-weight: 500; letter-spacing: -.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-card svg { position: absolute; right: 18px; bottom: 21px; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .6; transition: transform .25s var(--ease), opacity .25s ease; }
+.ab-card:hover, .ab-card:focus-visible { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+.ab-card:hover svg, .ab-card:focus-visible svg { transform: translateX(4px); opacity: 1; }
+.ab-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* the same cards on a phone's sheet: three small ones side by side */
+.c-row { display: none; }
+.room.is-portrait .c-row { display: block; margin-top: 14px; }
+.c-label, .c-card small, .c-card svg { display: none; }
+.c-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.c-card { position: relative; display: block; height: 64px; overflow: hidden; text-align: left; border-radius: 12px; color: #f4f0e9; background: #1d1e1f; animation: none; }
+.c-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c-card span { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 7px 10px; background: linear-gradient(rgba(14, 11, 8, .18), rgba(14, 11, 8, .82)); }
+.c-card b { font-size: 13.5px; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+.c-card:active { filter: brightness(1.15); }
 
 /* a live site on the screen: a slim browser bar, then the page itself */
 .p-site { position: absolute; inset: 0; display: flex; flex-direction: column; background: #f4f6f5; animation: tune .7s ease both; }
@@ -310,12 +347,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-portrait .p-stats dd { font-size: 36px; }
 .is-portrait .p-head:has(span:nth-child(3)) { font-size: 104px; }
 .is-portrait .p-head:has(span:nth-child(3)) ~ .p-stats { display: none; }
-/* the about screen on phones: the portrait and the greeting; the caption sheet carries the rest */
-.is-portrait .panel:has(.p-photo) { grid-template-columns: minmax(0, 1fr) 450px; gap: 48px; padding: 64px 72px 56px 64px; }
-.is-portrait .panel:has(.p-photo) .p-copy { justify-content: center; }
-.is-portrait .panel:has(.p-photo) .p-head { margin-top: 30px; font-size: 124px; }
-.is-portrait .panel:has(.p-photo) .p-head span { white-space: normal; text-wrap: balance; }
-.is-portrait .p-facts { display: none; }
+/* the about screen on phones: the portrait and the greeting; the sheet carries the rest, cards included */
+.is-portrait .p-about { padding: 40px 84px 40px 64px; }
+.is-portrait .ab-hero { --disc: 430px; gap: 40px; padding-right: 0; }
+.is-portrait .p-about .p-head { margin-top: 30px; font-size: 124px; }
+.is-portrait .p-about .p-head span { white-space: normal; text-wrap: balance; }
+.is-portrait .p-about .p-line { display: none; }
+.is-portrait .ab-row, .is-portrait .ab-note { display: none; }
 
 /* ---------- the small live pieces on the screen ---------- */
 
