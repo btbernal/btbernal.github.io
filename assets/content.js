@@ -17,10 +17,13 @@
     line      one sentence on what it is
     body      a few more sentences, shown on phones and in the caption
     stats     up to three [big, small] pairs
-    photo     (the "Meet Brian" project) a portrait in assets. With one, the screen becomes the
-              about screen: the portrait sits in a circle on the right and "facts" are listed beside it.
-              Use a square picture with your face in the middle.
-    facts     (with a photo) up to three [label, one short sentence] rows
+    photo     (the "Meet Brian" project) a portrait in assets, cut off its background (see the README).
+              With one, the screen becomes the about screen: the portrait stands in a disc on the right
+              and the cards run along the bottom.
+    note      (with a photo) one [big, small] pair on the little tag beside the portrait
+    cards     (with a photo) up to three doors to other projects: { to, tag, title, image }. "to" is a
+              project's id or a room's id, "tag" is the small word above the title, and "image" is a
+              wide picture in assets/about (696 by 276). "cardsLabel" is the line above them.
     accent    the project's color on the screen
     art       the small live piece on the right of the screen:
               "eta", "board", "record", "frame", "browser" or "hello"
@@ -100,10 +103,12 @@ window.ROOMS = [
         line: "This house is the home I'm building: one place for my business, my client work and the things I make for fun.",
         body: "I've been a nurse for 17 years and now specialize in vascular access. I'm the founder of VisionLive, I freelance building tools and websites for small businesses, and I make songs and games as a hobby.",
         stats: [["17 years", "a nurse"], ["VisionLive", "founder"], ["Freelance", "small business"]],
-        facts: [
-          ["17 years", "Nursing, now in vascular access."],
-          ["Founder", "VisionLive, for mobile radiology."],
-          ["Freelance", "Tools and sites for small businesses."],
+        note: ["17 years", "a nurse, now in vascular access"],
+        cardsLabel: "What I'm building",
+        cards: [
+          { to: "visionlive", tag: "My business", title: "VisionLive", image: "assets/about/visionlive.webp" },
+          { to: "clients", tag: "Freelance", title: "Sites for local businesses", image: "assets/about/clients.webp" },
+          { to: "creative", tag: "For fun", title: "Songs, games and apps", image: "assets/about/creative.webp" },
         ],
         accent: "#D8CDBB", art: "hello",
         photo: "assets/brian.webp",
