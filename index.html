@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brian Bernal · A space where I'm building</title>
+<meta name="description" content="Brian Bernal is the founder of VisionLive. He also freelances, building tools and websites for businesses, and keeps his creative projects here too. Step inside, pick a frame on the gallery wall, and walk into its room.">
+<meta property="og:title" content="Brian Bernal · A space where I'm building">
+<meta property="og:description" content="I'm the founder of VisionLive. I also freelance, building tools and websites for businesses, and my creative projects live here too. Step inside.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://btbernal.github.io/portfolio-site/assets/rooms/outside/dusk-1920.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#9ea1b8">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  /* Before first paint: pick the light from the visitor's own clock, and start fetching the first picture. */
+  (function () {
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    var light = h < 5.75 || h >= 20.5 ? "night" : h < 8 || h >= 17.5 ? "dusk" : "day";
+    var at = decodeURIComponent(location.hash.slice(1));
+    var scene = !at || at === "outside" ? "outside" : at === "gallery" ? "gallery" : "room";
+    var wide = { outside: [212, 230, ", assets/rooms/outside/" + light + "-2880.avif 2880w"], gallery: [190, 180, ""] }[scene];
+    document.documentElement.dataset.light = light;
+    document.documentElement.dataset.scene = scene;
+    if (!wide) return;   // a link straight into a room: room.js knows which picture that is
+    var l = document.createElement("link");
+    l.rel = "preload"; l.as = "image"; l.type = "image/avif";
+    l.imageSrcset = "assets/rooms/" + scene + "/" + light + "-1280.avif 1280w, assets/rooms/" + scene + "/" + light + "-1920.avif 1920w" + wide[2];
+    l.imageSizes = "(max-aspect-ratio: 11/10) " + wide[0] + "vw, max(100vw, " + wide[1] + "vh)";
+    document.head.appendChild(l);
+  })();
+</script>
+</head>
+<body>
+<main class="room" id="room">
+  <div class="camera" id="camera">
+    <div class="drift">
+      <!-- outside the house -->
+      <div class="stage" data-stage="outside">
+        <div class="shots"></div>
+        <button type="button" class="door" id="door" aria-label="Step inside through the front door"></button>
+      </div>
+      <!-- the gallery wall, just inside -->
+      <div class="stage" data-stage="gallery">
+        <div class="shots"></div>
+        <div class="frames" id="frames"></div>
+      </div>
+      <!-- the rooms (kitchen, living room, creative room) are added here by room.js, from content.js -->
+    </div>
+  </div>
+  <div class="veil" id="veil"></div>
+  <!-- the greeting at the door, for a moment on the way in from outside -->
+  <div class="greet" id="greet">
+    <div class="greet-shots"></div>
+    <p class="greet-words surface" aria-live="polite"><strong id="greet-line"></strong><span id="greet-next"></span></p>
+  </div>
+
+  <header class="top">
+    <a class="brand surface" id="home" href="#outside" aria-label="Brian Bernal, back to the front of the house">
+      <strong id="site-name">Brian Bernal</strong>
+      <span id="site-tag">A space where I'm building</span>
+    </a>
+    <div class="lights surface" role="group" aria-label="Time of day">
+      <button type="button" data-light="auto" aria-pressed="true"><span class="now-label">Now</span> <span id="clock"></span></button>
+      <button type="button" data-light="day" aria-pressed="false">Day</button>
+      <button type="button" data-light="dusk" aria-pressed="false">Dusk</button>
+      <button type="button" data-light="night" aria-pressed="false">Night</button>
+    </div>
+  </header>
+
+  <!-- the landing: what this is, and the way in -->
+  <section class="hero" id="hero" aria-labelledby="hero-head">
+    <div class="hero-copy">
+      <p class="hero-eyebrow rise" style="--i:0" id="hero-eyebrow"></p>
+      <h1 class="rise" style="--i:1" id="hero-head"></h1>
+      <p class="hero-line rise" style="--i:3" id="hero-line"></p>
+    </div>
+    <div class="hero-actions rise" style="--i:5">
+      <button type="button" class="btn" id="enter"><span id="enter-label">Step inside</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>
+      </button>
+      <button type="button" class="btn quiet surface" id="shortcut"></button>
+    </div>
+  </section>
+
+  <div class="hud" id="hud">
+    <section class="caption surface" id="caption" aria-label="Where you are"></section>
+    <nav class="dock surface" aria-label="Rooms and projects">
+      <button type="button" class="back" id="back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span id="back-label">Outside</span>
+      </button>
+      <button type="button" class="arrow" id="prev" aria-label="Previous project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <div class="walls" id="walls"></div>
+      <button type="button" class="arrow" id="next" aria-label="Next project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+      </button>
+      <button type="button" class="zoom" id="zoom" aria-pressed="false">Step closer</button>
+    </nav>
+  </div>
+</main>
+<noscript><p style="padding:24px;font-family:sans-serif">This site is a house you walk through, and it needs JavaScript turned on.</p></noscript>
+<script src="assets/rooms.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/room.js"></script>
+</body>
+</html>

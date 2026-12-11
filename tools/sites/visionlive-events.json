@@ -1,0 +1,69 @@
+[
+ {
+  "kind": "scroll",
+  "t": 2.179,
+  "ms": 1400
+ },
+ {
+  "kind": "cut",
+  "t": 5.9395301818847654
+ },
+ {
+  "kind": "say",
+  "t": 5.914,
+  "words": "Dispatch starts the drive."
+ },
+ {
+  "kind": "click",
+  "t": 7.53
+ },
+ {
+  "kind": "say",
+  "t": 10.317,
+  "words": "A delay hits one trip."
+ },
+ {
+  "kind": "click",
+  "t": 11.777
+ },
+ {
+  "kind": "say",
+  "t": 14.599,
+  "words": "The facility sees it at once."
+ },
+ {
+  "kind": "click",
+  "t": 15.981
+ },
+ {
+  "kind": "say",
+  "t": 19.255,
+  "words": "So does the clinician’s day."
+ },
+ {
+  "kind": "click",
+  "t": 20.613
+ },
+ {
+  "kind": "say",
+  "t": 23.427,
+  "words": "Arrival records itself."
+ },
+ {
+  "kind": "click",
+  "t": 24.779
+ },
+ {
+  "kind": "say",
+  "t": 27.77,
+  "words": "Day shift or night shift."
+ },
+ {
+  "kind": "click",
+  "t": 29.112
+ },
+ {
+  "kind": "click",
+  "t": 31.329
+ }
+]
