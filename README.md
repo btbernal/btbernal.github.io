@@ -25,6 +25,7 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/films/` | Product films that play on a room's screen (Noisefloor today, VisionLive waiting for a yes), each with its last frame, and its wordmark when the film doesn't carry its own. |
 | `assets/brian.webp`, `assets/about/` | The portrait on the about screen (cut off its backdrop by `tools/portrait.py`, so it stands in the screen's own colours), and the wide pictures on its three cards (696 by 276). The cards, their words and where each one leads are in `content.js`. |
 | `assets/logos/` | Project logos that hang on the gallery wall in place of a title. |
+| `assets/prints/` | Pictures that hang on the gallery wall behind a title (a project's `picture`). The Kids Studio rocket is drawn by `node tools/kidsstudio_print.js assets/prints/kidsstudio.svg`. |
 | `assets/films.js` | The same two films drawn in code (no video file), so a size, a speed or a route is a number to change. Not on the page yet: the generated clips play until the code cuts are approved. |
 | `tools/films/films.html`, `tools/render_film.js` | Product films drawn in code, with a scrub bar to review them (`films.html`), and the script that renders one to an MP4 for a screen: `node tools/render_film.js nfC 12.9 assets/films/noisefloor`. The Noisefloor film on the site comes from here. |
 | `tools/portrait.py` | Cuts a head-and-shoulders photo off a plain backdrop: `python3 tools/portrait.py photo.png` writes `assets/brian.webp`. |
@@ -59,6 +60,13 @@ the top and starts over.
    writes the pictures and the reel into `assets/sites/`.
 3. Add `site: { address: "visionlive.app", shot: "assets/sites/visionlive", reel: true }` to
    the project in `content.js`.
+
+The kitchen screen plays a tour of this site itself until the first client site is live. Its
+entry in `tools/sites.json` is `portfolio`, with `"local": true` (the pages are read from this
+folder, so the tour shows the site as it stands here) and a `clock` (the time the page should
+think it is, since it lights itself by the hour). After a change worth showing, run
+`node tools/shoot_site.js portfolio` again. When a client site is ready, list it in
+`tools/sites.json` and point the kitchen project's `site` line at it.
 
 Run the script again whenever the site changes. These are a picture and a clip, not the live
 page, because sites such as visionlive.app refuse to be embedded in another page. The reel is

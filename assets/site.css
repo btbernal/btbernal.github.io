@@ -136,7 +136,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .frames { position: absolute; inset: 0; }
 .print {
-  position: absolute; container-type: size; overflow: hidden; cursor: pointer;
+  position: absolute; container-type: size; isolation: isolate; overflow: hidden; cursor: pointer;   /* isolate: a picture sits behind the words, and must stay in front of the print's own colour */
   background: var(--print); color: #1c1a17; text-align: left;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), inset 0 2px 7px rgba(0, 0, 0, .16);
   transition: transform .35s var(--ease), filter .35s ease;

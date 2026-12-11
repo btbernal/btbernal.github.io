@@ -87,9 +87,12 @@ window.ROOMS = [
         id: "clients", name: "Sites for local businesses", eyebrow: "What's cooking",
         headline: ["Cooking up", "sites for local", "businesses."],
         line: "Simple, fast websites for local businesses. The first ones are in the oven now.",
-        body: "Hours, services, a way to book or order, and nothing in the way. Each site shows up on this screen as it goes live.",
+        body: "Hours, services, a way to book or order, and nothing in the way. Each site shows up on this screen as it goes live. Until then, it plays a walk through this one.",
         stats: [["Local", "businesses"], ["Phone", "first"], ["Cooking", "right now"]],
         accent: "#DDA27C", art: "browser",
+        // Until the first client site is live, the screen plays a tour of this site (node tools/shoot_site.js portfolio).
+        // Swap this line for the client's own site when it is ready, the way VisionLive's is set in the living room.
+        site: { address: "btbernal.github.io", shot: "assets/sites/portfolio", reel: true },
         link: { label: "", href: "" },                        // TODO: how to reach you (X handle or email)
         frame: 5, title: "Sites for local businesses", print: "#C4875F", ink: "dark",
         picture: "assets/prints/kitchen.webp",                // a placeholder until the first client site is live
@@ -179,7 +182,8 @@ window.ROOMS = [
         // drawn in code (tools/films/films.html, film "ksA"), with its words and its name in the picture
         film: { src: "assets/films/kidsstudio", word: false },
         link: { label: "", href: "" },                        // TODO: the app's address, if you want visitors to open it
-        frame: 3, print: "#F4F1EA", ink: "dark", logo: "assets/logos/kidsstudio.webp",
+        frame: 3, print: "#2D3142", ink: "light",
+        picture: "assets/prints/kidsstudio.svg",                // the rocket from its color-by-number page
       },
       {
         id: "noisefloor", name: "Noisefloor", eyebrow: "Open source",
