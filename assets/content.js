@@ -200,12 +200,16 @@ window.ROOMS = [
       {
         id: "familyhub", name: "Family hub", eyebrow: "For my family",
         headline: ["A hub for", "my family."],
-        line: "A shared place for my family. More here once it has walls.",      // TODO: one line on what it is
-        body: "This one is early. I'll fill this in as it takes shape.",          // TODO: a few sentences
-        stats: [["Framing", "status"]],
+        line: "One calendar, our lists, and the next day we're all home.",      // TODO: your own words
+        body: "The first app I built for my family: a shared calendar colored by who is working, lists anyone can check off, and a count down to the next day we're all home together. It later grew into Noisefloor.",   // TODO: your own words
+        stats: [["One", "shared calendar"], ["4", "shared lists"], ["First", "version of Noisefloor"]],
         accent: "#A9B89A", art: "frame",
+        // drawn in code from the app's first look (tools/films/films.html, film "fhA"), with its words and its name in the picture.
+        // The calendar and list entries in it are made up.
+        film: { src: "assets/films/familyhub", word: false },
         link: { label: "", href: "" },
-        frame: 10, print: "#8A997A", ink: "dark",
+        frame: 10, print: "#4A5E5D", ink: "light",
+        picture: "assets/prints/familyhub.svg",                 // a month on the app's chalkboard green, one day gold
       },
       {
         id: "game", name: "Games", eyebrow: "In the workshop",
