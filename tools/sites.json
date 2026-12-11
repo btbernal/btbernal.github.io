@@ -75,5 +75,32 @@
         ]
       }
     ]
+  },
+  "portfolio": {
+    "url": "https://btbernal.github.io/",
+    "local": true,
+    "clock": "2026-06-12T10:30:00",
+    "reel": [
+      {
+        "y": 0,
+        "hold": 2600
+      },
+      {
+        "click": "Step inside",
+        "hold": 8000
+      },
+      {
+        "click": "VisionLive, in the living room",
+        "hold": 4600
+      },
+      {
+        "click": "Dusk",
+        "hold": 3800
+      },
+      {
+        "click": "Creative room",
+        "hold": 4600
+      }
+    ]
   }
 }

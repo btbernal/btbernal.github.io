@@ -21,6 +21,11 @@
   With "sound": true on the site, the reel gets a sound track composed to its moments
   (tools/sound.py), from the clicks, captions and scrolls logged in tools/sites/name-events.json.
 
+  Two more things a site's entry can say:
+    "local": true     the site is this one. Its pages are read from this folder, not from the web,
+                      so the reel shows the work as it stands here, before it goes live.
+    "clock": "..."    the date and time the page should think it is (this site lights itself by the hour)
+
   Run it again whenever the site changes. Needs Playwright (node), Pillow (python3) and ffmpeg.
 */
 const { chromium } = require("playwright");
@@ -39,13 +44,33 @@ const out = path.join(__dirname, "..", "assets", "sites");
 const kb = f => Math.round(fs.statSync(f).size / 1024) + " KB";
 const ffmpeg = args => execFileSync("ffmpeg", ["-v", "error", "-y", ...args]);
 
+// "local": hand out this folder's own files on a port of this machine, and shoot that
+const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", json: "application/json", woff2: "font/woff2", avif: "image/avif", webp: "image/webp", jpg: "image/jpeg", png: "image/png", mp4: "video/mp4", mp3: "audio/mpeg" };
+function serve() {
+  const root = path.join(__dirname, "..");
+  const server = require("http").createServer((req, res) => {
+    const rel = decodeURIComponent(new URL(req.url, "http://x").pathname), file = path.join(root, rel.endsWith("/") ? rel + "index.html" : rel);
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+    const size = fs.statSync(file).size, type = TYPES[path.extname(file).slice(1)] || "application/octet-stream";
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");   // films and songs are asked for in pieces
+    if (!m) { res.writeHead(200, { "Content-Type": type, "Content-Length": size, "Accept-Ranges": "bytes" }); return fs.createReadStream(file).pipe(res); }
+    const a = m[1] ? +m[1] : size - +m[2], b = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+    res.writeHead(206, { "Content-Type": type, "Content-Length": b - a + 1, "Content-Range": `bytes ${a}-${b}/${size}`, "Accept-Ranges": "bytes" });
+    fs.createReadStream(file, { start: a, end: b }).pipe(res);
+  });
+  return new Promise(done => server.listen(0, "127.0.0.1", () => { site.url = `http://127.0.0.1:${server.address().port}/`; done(server); }));
+}
+// "clock": the page reads this as the time, while its own timers and motion keep running
+const clock = page => site.clock ? page.clock.setFixedTime(new Date(site.clock)) : null;
+
 const via = process.env.HTTPS_PROXY || process.env.https_proxy, u = via && new URL(via);
-const launch = args => chromium.launch({ args, ...(u ? { proxy: { server: `${u.protocol}//${u.host}`, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) } } : {}) });
+const launch = args => chromium.launch({ args, ...(u ? { proxy: { server: `${u.protocol}//${u.host}`, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password), bypass: "127.0.0.1" } } : {}) });   // bypass: a "local" site is on this machine
 
 async function stills() {
   const browser = await launch([]);
   for (const [kind, width, height] of STILLS) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
+    await clock(page);
     await page.goto(site.url, { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForTimeout(2500);   // let the page's own entrance finish
     const png = path.join(os.tmpdir(), `${name}-${kind}.png`), webp = path.join(out, `${name}-${kind}.webp`);
@@ -66,6 +91,7 @@ async function scene(browser, sc, n, dir) {
   const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
   const { windowId } = await cdp.send("Browser.getWindowForTarget");
   await cdp.send("Browser.setWindowBounds", { windowId, bounds: { width, height } });
+  await clock(page);
   await page.goto(sc.url || site.url, { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});   // a page that keeps talking to its server never goes idle
   // a first pass over every stop, so pictures further down are already fetched when the camera rolls
   for (const s of sc.stops) if (s.y != null) { await page.evaluate(y => scrollTo(0, y), s.y); await page.waitForTimeout(500); }
@@ -91,7 +117,7 @@ async function scene(browser, sc, n, dir) {
       const box = await target.boundingBox();
       await pointer(page, box.x + box.width / 2, box.y + box.height / 2);
       events.push({ kind: "click", t: now() });
-      await target.click();
+      await target.click({ force: true });   // force: don't wait for it to hold still (this site's rooms sway)
       await page.waitForTimeout(150);
       await overlay(page);   // a click that loads a new page loses the pointer and caption: put them back
     }
@@ -198,6 +224,8 @@ async function reel() {
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
+  const server = site.local ? await serve() : null;
   if (!process.argv.includes("--reel-only")) await stills();
   if (site.reel) await reel();
+  if (server) server.close();
 })();

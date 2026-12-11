@@ -3,6 +3,7 @@ Composes the sound for a screen's film or reel in code, timed to its moments, an
 
     python3 tools/sound.py noisefloor assets/films/noisefloor.mp4
     python3 tools/sound.py kidsstudio assets/films/kidsstudio.mp4
+    python3 tools/sound.py familyhub assets/films/familyhub.mp4
     python3 tools/sound.py visionlive assets/sites/visionlive-reel.mp4 tools/sites/visionlive-events.json
 
 Everything is synthesised: a soft pad underneath, and small sounds (ticks, chimes, a click, a
@@ -169,10 +170,34 @@ def kidsstudio(secs):
     return T.x
 
 
+def familyhub(secs):
+    T = Track(secs)
+    # a warm F major 9 at home; it lifts when the together day is found, and settles on the name
+    T.add(0, pad(9.0, [hz(n) for n in ("F3", "C4", "G4", "A4")], a=1.4, r=1.8), .2)
+    T.add(4.5, pad(3.6, [hz(n) for n in ("D4", "A4", "C5", "E5")], a=.8, r=1.4, bright=.3), .08)
+    T.add(8.5, pad(secs - 8.5 + .6, [hz(n) for n in ("F3", "C4", "F4", "A4", "C5")], a=.3, r=1.2, bright=.2), .16)
+    T.add(.35, bell(hz("A5"), 2.4, d=1.1), .07); T.add(.8, bell(hz("C6"), 2.0, d=.9), .04)   # the greeting
+    T.add(2.2, whoosh(.6, up=False, cut=(400, 2600)), .05)
+    for i, n in enumerate(("F5", "A5", "C6")):                         # today's cards deal in
+        T.add(2.75 + i * .1, tone(hz(n), .45, d=.1, parts=((1, 1), (3, .05))), .055)
+    for i in range(7):                                                  # work dots land on the week
+        T.add(3.55 + i * .08, tick(1500 + 70 * (i % 3), .04), .05)
+    for i in range(2):                                                  # the search steps across two days
+        T.add(4.2 + i * .22, tick(2200, .05), .11)
+    T.add(4.64, bell(hz("C6"), 2.4, d=1.0), .1); T.add(4.72, bell(hz("F6"), 2.2, d=.9), .07)   # found: it turns gold
+    T.add(5.5, whoosh(.7, up=True, cut=(500, 3200)), .07)              # over to the lists
+    for at, n in ((6.95, "A5"), (7.45, "C6")):                         # two items ticked off
+        T.add(at, click(), .22); T.add(at + .06, tone(hz(n), .5, d=.12, parts=((1, 1), (2, .1))), .07)
+    T.add(8.2, whoosh(.7, up=False, cut=(400, 3000)), .07)
+    T.add(8.6, tone(hz("F2"), 2.4, a=.03, d=1.2, parts=((1, 1), (2, .4))), .1)   # the name lands
+    T.add(8.64, bell(hz("F5"), 2.6, d=1.3), .1); T.add(8.98, bell(hz("A5"), 1.8, d=.9), .05)
+    return T.x
+
+
 def main():
     name, mp4 = sys.argv[1], sys.argv[2]
     secs = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4]))
-    x = noisefloor(secs) if name == "noisefloor" else kidsstudio(secs) if name == "kidsstudio" else visionlive(secs, json.load(open(sys.argv[3])))
+    x = noisefloor(secs) if name == "noisefloor" else kidsstudio(secs) if name == "kidsstudio" else familyhub(secs) if name == "familyhub" else visionlive(secs, json.load(open(sys.argv[3])))
     x = reverb(x)[: int(secs * SR)]
     fade = int(.4 * SR); x[-fade:] *= np.linspace(1, 0, fade)
     x = x / max(1e-9, np.abs(x).max()) * .7                      # peaks at about -3 dB

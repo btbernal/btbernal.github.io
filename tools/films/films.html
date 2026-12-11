@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Product films, round two</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Manrope:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Manrope:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap">
 <style>
   :root { --room:#0d0e0f; --ink:#f3efe8; --soft:rgba(243,239,232,.62); --faint:rgba(243,239,232,.12); color-scheme:dark; }
   * { box-sizing:border-box; }
@@ -122,6 +122,41 @@
   .ks-mc { width:160px; height:200px; border-radius:26px; transform-origin:50% 50%; }
   .ks-word { width:1920px; text-align:center; top:566px; font-size:108px; font-weight:600; letter-spacing:-.04em; }
   .ks-sub { width:1920px; text-align:center; top:722px; font-size:36px; font-weight:500; color:rgba(45,49,66,.58); letter-spacing:-.005em; }
+
+  /* Family hub: the first version of the app. Warm paper, a serif voice, a sage green chalkboard. */
+  .fh { background:#e8e6e0; font-family:Manrope,system-ui,sans-serif; color:#1c1c19; }
+  .fh-eye { width:1920px; text-align:center; top:342px; font:italic 400 40px/1 Newsreader,Georgia,serif; color:#4a5e5d; }
+  .fh-hey, .fh-word { width:1920px; text-align:center; top:404px; font:300 216px/1.1 Newsreader,Georgia,serif; letter-spacing:-.035em; color:#3a3a3a; }
+  .fh-hey i, .fh-word i { color:#4a5e5d; }
+  .fh-sub, .fh-line { width:1920px; text-align:center; top:684px; font:italic 400 46px/1 Newsreader,Georgia,serif; color:rgba(74,69,64,.75); }
+  .fh-h { font:italic 400 46px/1 Newsreader,Georgia,serif; color:#4a5e5d; }
+  .fh-ev { width:640px; height:132px; border-radius:24px; background:#fff; box-shadow:0 10px 30px rgba(28,28,25,.06); overflow:hidden; padding:27px 36px 0 46px; }
+  .fh-ev b { position:absolute; left:0; top:0; width:9px; height:100%; }
+  .fh-ev small { display:block; font-size:19px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#4a4540; }
+  .fh-ev span { display:block; margin-top:9px; font-size:34px; font-weight:500; letter-spacing:-.01em; }
+  .fh-lbl { font-size:21px; font-weight:500; letter-spacing:.15em; text-transform:uppercase; color:#4a4540; }
+  .fh-next { width:660px; height:310px; border-radius:32px; background:#f6f3ee; padding:48px 52px; }
+  .fh-next .big { position:relative; height:118px; margin-top:20px; }
+  .fh-next .big span { position:absolute; left:0; top:0; font:400 100px/1.15 Newsreader,Georgia,serif; letter-spacing:-.02em; white-space:nowrap; }
+  .fh-next .day { margin-top:10px; font-size:21px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:rgba(74,69,64,.7); }
+  .fh-week { width:660px; height:196px; border-radius:32px; background:#fff; box-shadow:0 10px 30px rgba(28,28,25,.06); }
+  .fh-day { position:absolute; top:24px; width:76px; height:148px; border-radius:20px; text-align:center; }
+  .fh-day em { display:block; margin-top:18px; font:italic 400 25px/1 Newsreader,Georgia,serif; color:#4a5e5d; }
+  .fh-day strong { display:block; margin-top:10px; font-size:31px; font-weight:600; }
+  .fh-day u { position:absolute; bottom:22px; width:12px; height:12px; border-radius:50%; text-decoration:none; }
+  .fh-lc { width:400px; height:204px; border-radius:28px; background:#fff; padding:36px 40px; transform-origin:50% 50%; }
+  .fh-lc small { display:block; font-size:18px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:#72564c; }
+  .fh-lc em { display:block; margin-top:12px; font:italic 400 54px/1 Newsreader,Georgia,serif; }
+  .fh-lc span { display:block; margin-top:20px; font-size:21px; font-weight:500; color:#4a4540; font-variant-numeric:tabular-nums; }
+  .fh-board { width:960px; height:664px; border-radius:32px; background:#4a5e5d; color:#f3f0e9; padding:58px 68px; box-shadow:inset 0 0 60px rgba(28,28,25,.12),inset 0 2px 0 rgba(255,255,255,.05); }
+  .fh-board .eb { font:italic 400 30px/1 Newsreader,Georgia,serif; color:rgba(243,240,233,.7); }
+  .fh-board h4 { margin:14px 0 30px; font:italic 300 104px/1 Newsreader,Georgia,serif; letter-spacing:-.02em; }
+  .fh-item { display:flex; align-items:center; gap:30px; height:100px; border-top:1.5px solid rgba(243,240,233,.18); font:400 44px/1 Newsreader,Georgia,serif; }
+  .fh-item.first { border-top-color:transparent; }
+  .fh-box { position:relative; flex:none; width:40px; height:40px; border-radius:8px; box-shadow:inset 0 0 0 3px rgba(243,240,233,.7); }
+  .fh-box svg { position:absolute; inset:0; }
+  .fh-item span { position:relative; }
+  .fh-item span s { position:absolute; left:-4px; right:-4px; top:56%; height:3px; background:rgba(243,240,233,.6); transform-origin:0 50%; }
 </style>
 </head>
 <body>
@@ -132,6 +167,7 @@
     <button type="button" data-k="nfC" aria-pressed="true"><b>New · Noisefloor</b> · A and B together</button>
     <button type="button" data-k="vlS" aria-pressed="false"><b>New · VisionLive</b> · Trip record with story</button>
     <button type="button" data-k="ksA" aria-pressed="false"><b>New · Kids Studio</b> · Pick, play, color</button>
+    <button type="button" data-k="fhA" aria-pressed="false"><b>New · Family hub</b> · The living room</button>
     <button type="button" data-k="nfA" aria-pressed="false"><b>Noisefloor A</b> · What needs you</button>
     <button type="button" data-k="nfB" aria-pressed="false"><b>Noisefloor B</b> · Hand it off</button>
     <button type="button" data-k="vlA" aria-pressed="false"><b>VisionLive A</b> · Live ETA</button>
@@ -999,6 +1035,100 @@ function ksA(stage) {
   };
 }
 
+/* ---------- Family hub: the first version of the app (the entries are made up) ---------- */
+const FH = { sage: "#4a5e5d", on: "#f3f0e9", his: "#72564c", hers: "#b5654a", kids: "#c89b3c", date: "#9c4a3c", gold: "#fed488" };
+function fhA(stage) {
+  stage.className = "stage fh";
+  /* -- beat 1: the greeting on the home screen -- */
+  const eye = el("div", "abs fh-eye", stage, "the living room");
+  const hey = el("div", "abs fh-hey", stage, "hey, <i>Brian.</i>");
+  const sub = el("div", "abs fh-sub", stage, "the coffee’s on. the kids are fine.");
+  /* -- beat 2: today, and the next day everyone is home -- */
+  const LX = 250, RX = 1010, TOP = 226;
+  const today = el("div", "abs fh-h", stage, "today");
+  const EV = [["Work", "Day shift", FH.his], ["Kids / School", "School pickup at 3:15", FH.kids], ["Special / Date", "Date night", FH.date]];
+  const evs = EV.map(([k, txt, c]) => el("div", "abs fh-ev", stage, `<b style="background:${c}"></b><small>${k}</small><span>${txt}</span>`));
+  const next = el("div", "abs fh-next", stage, `<div class="fh-lbl">Next together day</div><div class="big"><span>·  ·  ·</span><span>in 2 days</span></div><div class="day">Saturday the 13th</div>`);
+  const [wait, in2] = next.querySelectorAll(".big span"), nday = next.querySelector(".day");
+  const week = el("div", "abs fh-week", stage);
+  const DAYS = [["Thu", 11, [FH.his, FH.hers]], ["Fri", 12, [FH.hers]], ["Sat", 13, []], ["Sun", 14, []], ["Mon", 15, [FH.his]], ["Tue", 16, [FH.his, FH.hers]], ["Wed", 17, [FH.hers]]];
+  const days = DAYS.map(([d, n, w], i) => {
+    const e = el("div", "fh-day", week, `<em>${d}</em><strong>${n}</strong>`);
+    e.style.left = `${31 + i * 87}px`;
+    const us = w.map((c, j) => { const u = el("u", "", e); u.style.background = c; u.style.left = `${38 - (w.length * 12 + (w.length - 1) * 8) / 2 + j * 20}px`; return u; });
+    return { e, us };
+  });
+  const SCAN = 4.2, FOUND = SCAN + .44;   // the search steps across the days and stops on the first with nobody at work
+  /* -- beat 3: the lists -- */
+  const LC = [["What we need", "Grocery", "4 open · 4 total"], ["For the kids", "Kids", "2 open · 3 total"], ["Gift ideas", "Christmas", "5 open · 5 total"]];
+  const lcs = LC.map(([eb, lbl, n]) => el("div", "abs fh-lc", stage, `<small>${eb}</small><em>${lbl}</em><span>${n}</span>`));
+  const gcount = lcs[0].querySelector("span");
+  const ITEMS = ["Coffee", "Strawberries", "Milk", "Pancake mix"], TICK = { 0: 6.95, 2: 7.45 };
+  const board = el("div", "abs fh-board", stage, `<div class="eb">What we need</div><h4>Grocery</h4>` + ITEMS.map((x, i) => `<div class="fh-item${i ? "" : " first"}"><div class="fh-box"><svg viewBox="0 0 40 40"><path d="M11 21l6 6 12-14" fill="none" stroke="${FH.sage}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></div><span>${x}<s></s></span></div>`).join(""));
+  const items = [...board.querySelectorAll(".fh-item")].map(e => ({ e, box: e.querySelector(".fh-box"), tick: e.querySelector("path"), txt: e.querySelector("span"), strike: e.querySelector("s") }));
+  /* -- beat 4: the name -- */
+  const word = el("div", "abs fh-word", stage, "Family <i>hub.</i>");
+  const line = el("div", "abs fh-line", stage, "One calendar, our lists, and the next day we’re all home.");
+  const caps = captions(stage, [["One calendar for the whole family.", 2.95, 4.1], ["It finds the next day we’re all home.", 4.45, 5.45], ["Lists anyone can check off.", 6.15, 8.1]],
+    { top: "944px", fontFamily: "Newsreader,Georgia,serif", fontStyle: "italic", fontSize: "44px", color: FH.sage });
+
+  return t => {
+    /* beat 1 */
+    const out1 = seg(t, 2.25, 2.65);
+    [[eye, .15, 12], [hey, .3, 22], [sub, .75, 12]].forEach(([e, a, rise]) => {
+      const n = enter(seg(t, a, a + .8), rise, 8);
+      put(e, { y: n.dy - out1 * 18, o: n.o * (1 - out1), b: n.b + out1 * 7 });
+    });
+    /* beat 2 */
+    const out2 = seg(t, 5.55, 5.9);
+    const leave = (n, extra = 0) => ({ o: n.o * (1 - out2), b: n.b + out2 * 7, dy: n.dy - out2 * 16 + extra });
+    const th = leave(enter(seg(t, 2.55, 3.1), 14, 6));
+    put(today, { x: LX + 4, y: TOP + th.dy, o: th.o, b: th.b });
+    evs.forEach((e, i) => {
+      const n = leave(enter(seg(t, 2.7 + i * .1, 3.35 + i * .1), 26, 8));
+      put(e, { x: LX, y: TOP + 82 + i * 154 + n.dy, o: n.o, b: n.b });
+    });
+    const nn = leave(enter(seg(t, 2.85, 3.5), 26, 8)), wn = leave(enter(seg(t, 3.0, 3.65), 26, 8));
+    put(next, { x: RX, y: TOP + nn.dy, o: nn.o, b: nn.b });
+    put(week, { x: RX, y: TOP + 342 + wn.dy, o: wn.o, b: wn.b });
+    days.forEach((d, i) => {
+      d.us.forEach((u, j) => { const k = seg(t, 3.5 + i * .08 + j * .05, 3.85 + i * .08 + j * .05); u.style.transform = `scale(${k})`; });
+      const at = SCAN + i * .22, ring = i < 2 ? clamp((t - at) / .1) * (1 - clamp((t - at - .2) / .12)) : 0, gold = i === 2 ? seg(t, FOUND, FOUND + .3) : 0;
+      d.e.style.boxShadow = ring > 0 ? `inset 0 0 0 3px rgba(74,94,93,${(ring * .55).toFixed(3)})` : "none";
+      d.e.style.background = gold > 0 ? `rgba(254,212,136,${gold.toFixed(3)})` : "transparent";
+      d.e.style.transform = `scale(${1 + .06 * Math.sin(Math.PI * clamp((t - FOUND) / .45)) * (i === 2 ? 1 : 0)})`;
+    });
+    const got = seg(t, FOUND + .08, FOUND + .55), g = enter(got, 14, 6);
+    wait.style.opacity = (1 - seg(t, FOUND, FOUND + .2, E.lin)) * .4;
+    in2.style.opacity = g.o; in2.style.transform = `translateY(${g.dy}px)`; in2.style.filter = g.b > .05 ? `blur(${g.b}px)` : "none";
+    nday.style.opacity = seg(t, FOUND + .25, FOUND + .7);
+    /* beat 3 */
+    const out3 = seg(t, 8.25, 8.6);
+    lcs.forEach((c, i) => {
+      const n = enter(seg(t, 5.8 + i * .09, 6.45 + i * .09), 28, 8);
+      c.style.boxShadow = i ? "0 8px 20px rgba(28,28,25,.06)" : "0 20px 32px rgba(28,28,25,.14),0 3px 6px rgba(28,28,25,.06)";
+      put(c, { x: LX, y: 190 + i * 230 + n.dy - out3 * 16, o: n.o * (i ? .6 : 1) * (1 - out3), b: n.b + out3 * 7 });
+    });
+    const bn = enter(seg(t, 5.9, 6.6), 30, 8);
+    put(board, { x: 710, y: 190 + bn.dy - out3 * 16, o: bn.o * (1 - out3), b: bn.b + out3 * 7 });
+    let open = ITEMS.length;
+    items.forEach((it, i) => {
+      const n = seg(t, 6.15 + i * .08, 6.7 + i * .08), k = TICK[i] ? seg(t, TICK[i], TICK[i] + .32) : 0;
+      if (TICK[i] && t >= TICK[i] + .12) open--;
+      it.e.style.opacity = n;
+      it.box.style.background = `rgba(243,240,233,${k.toFixed(3)})`;
+      it.box.style.transform = `scale(${1 - .1 * Math.sin(Math.PI * k)})`;
+      it.tick.style.strokeDasharray = `${k} 1`; it.tick.style.opacity = k > 0 ? 1 : 0;
+      it.txt.style.opacity = mix(1, .5, k); it.strike.style.transform = `scaleX(${k})`;
+    });
+    gcount.textContent = `${open} open · ${ITEMS.length} total`;
+    caps(t);
+    /* beat 4 */
+    const w = enter(seg(t, 8.6, 9.4), 22, 8), l = enter(seg(t, 8.95, 9.7), 12, 6);
+    put(word, { y: w.dy, o: w.o, b: w.b }); put(line, { y: l.dy, o: l.o, b: l.b });
+  };
+}
+
 /* ---------- the player ---------- */
 const FILMS = {
   nfC: { make: nfC, len: 13.6, board: ["Noisefloor · What needs you, then hand it off", [
@@ -1026,6 +1156,12 @@ const FILMS = {
     ["6.55", "The picture steps back. A letter A is traced stroke by stroke beside a game of memory: two cards flip, a pair of stars."],
     ["8.2", "Both cards gather into the palette mark; its three dots land."],
     ["8.95", "Kids Studio, and “Made for my two kids.” Hold."]]] },
+  fhA: { make: fhA, len: 10.9, board: ["Family hub · The living room", [
+    ["0.1", "The home screen’s greeting on warm paper: “the living room”, “hey, Brian.”, “the coffee’s on. the kids are fine.”"],
+    ["2.5", "Today’s cards deal in, each with its colour: work, school, date night. Beside them, “Next together day” and the week ahead."],
+    ["3.5", "Work dots land on the week. A search steps across the days and stops on the first one with nobody at work. It turns gold: “in 2 days”."],
+    ["5.8", "The lists. Grocery is open on the sage green chalkboard; two items are ticked and struck through, and the count follows."],
+    ["8.6", "Family hub, and one line. Hold."]]] },
   nfA: { make: nfA, len: 9.6, board: ["Noisefloor A · What needs you", [
     ["0.0", "The floor line draws in from the left."],
     ["0.4", "Eight things from a normal week drift in: events, lists, agent tasks. Most important first, the gaps shrinking so they arrive as one wave."],
