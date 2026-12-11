@@ -20,6 +20,7 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/site.css` | All styling, including the prints on the gallery wall and the panels on the screen. |
 | `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
 | `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). The gallery and the rooms each hold a depth map (`depth.webp`) for the camera's sway. |
+| `assets/rooms/welcome/` | The greeting at the door: Brian holding it open, shown for a moment on the way in from outside. Its words are `outside.welcome` in `content.js`. Delete that line to walk straight in. |
 | `assets/sites/` | Pictures and highlight reels of live websites that show on a room's screen (VisionLive today, client sites later). |
 | `assets/films/` | Product films that play on a room's screen (Noisefloor today, VisionLive waiting for a yes), each with its last frame, and its wordmark when the film doesn't carry its own. |
 | `assets/brian.webp`, `assets/about/` | The portrait on the about screen (cut off its backdrop by `tools/portrait.py`, so it stands in the screen's own colours), and the wide pictures on its three cards (696 by 276). The cards, their words and where each one leads are in `content.js`. |

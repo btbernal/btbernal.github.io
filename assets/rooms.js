@@ -43,6 +43,19 @@ window.ROOM_SHOTS = {
       ]
     }
   },
+  "welcome": {
+    "aspect": 1.80423,
+    "states": [
+      "day",
+      "dusk",
+      "night"
+    ],
+    "wall": {
+      "day": "#967e6f",
+      "dusk": "#8c6759",
+      "night": "#674b3c"
+    }
+  },
   "living": {
     "aspect": 1.80423,
     "states": [

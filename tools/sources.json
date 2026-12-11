@@ -48,6 +48,15 @@
       }
     }
   },
+  "welcome": {
+    "base": "day",
+    "screen": false,
+    "shots": {
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796978829375_351a0721_1796978829686_54cfa125.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796979065892_e99955fe_1796979066122_7bca9a80.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796979072521_9ce60060_1796979072972_3b771b8b.png"
+    }
+  },
   "living": {
     "base": "day",
     "screen_box": [

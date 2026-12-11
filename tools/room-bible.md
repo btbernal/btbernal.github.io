@@ -117,6 +117,18 @@ so the clip is cut at 5.45 seconds (`end` in `tools/sources.json`).
 
 > Stop-motion claymation, locked-off static camera on a tripod, no camera movement, no zoom, no cuts. The miniature cutaway house set stays perfectly still and unchanged the whole time. A small clay puppet man with short curly dark hair and a dark mustache and short beard, in a charcoal sweater, dark jeans and white sneakers, walks in from the bottom edge of the frame, strolling up the pale stone paver path toward the front doors with a cheerful bouncy stop-motion walk, seen from behind. When he reaches the porch steps just right of the glass front doors he stops, turns around to face the camera, smiles, raises his right arm in a big friendly wave and holds his left hand out toward the doors to invite the viewer in. He ends exactly in the pose of the final frame and holds still.
 
+## The greeting at the door (`welcome`)
+
+Shown for a moment between the outside and the gallery. Nano Banana Pro, image to image, 16:9,
+2K, with two references: the outside day shot with the figure (for him) and the clay living room
+(for the style). Dusk and night are edits of the day shot with the clay light wording, plus "the
+same clay puppet man in exactly the same place and pose".
+
+> A new camera shot inside the same handmade stop-motion claymation miniature world as the reference images ... we stand on the pale limestone front porch looking straight in through the open black steel and glass double front doors of the house. In the open doorway, in the lower centre of the frame and close to the camera, seen from the knees up, stands the same clay puppet man as in reference image 1 ... He faces the camera and welcomes us in: one hand holds the door open and his other arm sweeps back toward the room behind him. Behind him, a little soft with depth, the big bright double-height foyer of the house: white plaster clay walls, pale oak plank floor, a staircase rising along the right wall with a thin black railing, an upper landing across the back with a black railing and three doors, and a straight hallway on the ground floor leading away with one door ajar spilling warm light. A small olive tree in a clay pot beside the door, limestone clay door surround at the edges of the frame. Soft bright daylight. Exactly one figure. No text, no letters, no logos, no watermark.
+
+Two more sketches from the same session were not built: the foyer as the hub (doors for rooms)
+and a blueprint floor-plan model. They are in OpenArt next to this one.
+
 ## Gallery wall
 
 The day shot is the base (GPT Image 2.6 Sunburst). Dusk and night are Nano Banana Pro edits
