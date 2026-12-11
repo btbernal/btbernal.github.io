@@ -50,24 +50,30 @@
   },
   "living": {
     "base": "day",
+    "screen_box": [
+      0.32812,
+      0.25195,
+      0.67297,
+      0.58854
+    ],
     "shots": {
-      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/gpt-image-2-6-sunburst-1_1796328246938_11f5ab00.png",
-      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796335054193_676813aa_1796335054580_bf53f3f9.png",
-      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796334587185_23f88109_1796334587531_9335cac3.png"
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967397454_2b906d84_1796967397877_0ff08ce5.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967527670_46494181_1796967528118_2778bc11.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967529375_12e43a36_1796967529984_ebe21ee2.png"
     },
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967529042_9185383f_1796967529081_717a085e.png",
     "wall": {
-      "day": "#e9e4da",
-      "dusk": "#8f8a86",
-      "night": "#2a2520"
-    },
-    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353389084_d22a3ebf_1796353389132_c7776724.png"
+      "day": "#e5dddb",
+      "dusk": "#d8c5c1",
+      "night": "#a9968f"
+    }
   },
   "gallery": {
     "base": "day",
     "shots": {
-      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/gpt-image-2-6-sunburst-1_1796329233971_8377f555.png",
-      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796338394000_41068b1f_1796338394679_c840b560.png",
-      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796338396181_d8f1183d_1796338396655_f722b04d.png"
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967501975_71b812c5_1796967502283_1b09bc60.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967625341_8866f1c7_1796967625885_38467b3a.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967626886_e719b37a_1796967627435_14490dd4.png"
     },
     "frames": [
       [
@@ -123,7 +129,7 @@
         0.6236
       ]
     ],
-    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353848730_6db980f7_1796353848813_e111f865.png"
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967607032_f7ae2bb5_1796967607073_fc54b84e.png"
   },
   "kitchen": {
     "base": "day",
@@ -139,9 +145,9 @@
       2880
     ],
     "shots": {
-      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341291041_fa024bf4_1796341292037_4d0142c0.png",
-      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341296232_521d8761_1796341297030_bc9e61d1.png",
-      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341298081_0e8a5cce_1796341298953_be12dd31.png"
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967414423_9491c764_1796967416968_361c15d6.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967556147_95ae129e_1796967557031_a1b61776.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967545280_cd5736d5_1796967547121_cd99a2c5.png"
     },
     "screen_box": [
       0.75472,
@@ -191,7 +197,7 @@
         0.28711
       ]
     ],
-    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353795600_075d38d5_1796353795641_37ec7e18.png",
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967532717_88f86748_1796967532766_459c8c41.png",
     "hold": [
       0.62,
       0.0,
@@ -202,21 +208,21 @@
   "creative": {
     "base": "day",
     "screen_box": [
-      0.30015,
-      0.14909,
-      0.70022,
-      0.50977
+      0.29644,
+      0.14969,
+      0.69965,
+      0.5193
     ],
     "shots": {
-      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341357943_4e6a5c4b_1796341358189_7a91d6c6.png",
-      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341490445_9e0ba455_1796341491092_1456d14c.png",
-      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796341491375_623c9c2a_1796341491602_c727b576.png"
+      "day": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/gpt-image-2-6-sunburst-edit-1_1796967743287_73d83689.png",
+      "dusk": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967921429_ab8e11f7_1796967922758_b3f68204.png",
+      "night": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967924249_625e3c06_1796967924673_261b8249.png"
     },
+    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796967906596_a1120773_1796967906619_10f92cb9.png",
     "wall": {
-      "day": "#3a3431",
-      "dusk": "#332c28",
-      "night": "#231d1a"
-    },
-    "depth": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/Gdgg5Eg7YQqxGz02QUHd/image_1796353791139_69bfa120_1796353791161_2cdaebdc.png"
+      "day": "#3e302d",
+      "dusk": "#392827",
+      "night": "#312324"
+    }
   }
 }

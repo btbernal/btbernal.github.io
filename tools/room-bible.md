@@ -5,11 +5,48 @@ OpenArt. Day shots come from GPT Image 2.6 Sunburst (16:9, 2K, quality high). Du
 night are Nano Banana Pro edits of the day shot (image to image, 16:9, 2K), which keeps the
 camera, furniture and screen in the same place.
 
+**The inside is clay now, like the outside.** Each room below was first made as a photoreal
+render (those prompts are kept, since they set the layout), then redrawn as a handmade clay
+film set. See "Clay rooms" right below for how. The photoreal renders are no longer on the site.
+
 Rule for every shot: the wall screen is a plain matte black rectangle, facing the camera,
 turned off, with nothing reflected on it. The site finds it by its darkness.
 
 Shared house palette: white walls, black window and frame lines, pale natural oak floors,
 greige and cream upholstery, green plants, bronze and brass details, one cognac or rust accent.
+
+## Clay rooms (the look of every inside scene)
+
+The clay day shot of a room is a redraw of its photoreal day shot, so the camera, furniture,
+screen and frames stay where the site expects them. Dusk and night are then Nano Banana Pro
+edits of the clay day shot (image to image, 16:9, 2K, the kitchen at 4K), and the depth map is
+made again from the clay day shot.
+
+**Day** (Nano Banana Pro, image to image, the photoreal day shot as the reference)
+
+> Redraw the exact room from the reference image as a handcrafted stop-motion miniature film set, like a premium claymation film. Keep the identical camera position, lens and framing, and the identical layout: every wall, window, piece of furniture, plant and object stays in exactly the same place and at the same size. Only the material and craft change: everything now looks hand-made at small scale from sculpted clay and painted wood, with soft slightly rounded edges, subtle fingerprints and gentle tool marks, matte surfaces, chunky simplified shapes, rich but tasteful color. The large wall screen stays exactly where it is, a perfectly flat, perfectly rectangular plain matte black panel with crisp straight edges, turned off, nothing reflected on it. No text, no logos, no watermark, no people.
+
+What each room needed on top of that:
+
+- **Living room:** the trees in the windows came back cartoonish under a bright blue sky. One more edit changed only the view: "small finely sculpted miniature live oak trees with slim brown clay trunks and muted olive-green clay foliage" in front of "a soft, pale, slightly hazy sky-blue paper backdrop".
+- **Gallery:** the first pass was barely clay. The second used two references, the photoreal gallery for the layout and the clay living room for the style only, named the clay on each thing (sofa, frames, lamp, tree, railing), and said "each frame interior stays a perfectly flat, perfectly rectangular, plain light-gray blank print".
+- **Kitchen:** the same prompt at 4K, with the kitchen's own things named.
+- **Creative room:** Nano Banana Pro kept handing back the photoreal room, three times. GPT Image 2.6 Sunburst (image to image, 2K, quality high) did it in one go: "Rebuild this exact room as a handmade plasticine claymation miniature set", with "chunky toy-like clay guitars". It comes out a chunkier clay than the other rooms and it moves things a little, so the screen was measured again by hand.
+- Using the outside clay model as the style reference did not work. The room came back almost photoreal.
+
+**Dusk and night** (Nano Banana Pro edits of the clay day shot)
+
+Start with "The exact same handmade clay miniature film set as the reference image: identical
+camera, framing, layout and objects, every edge in the same place. Only the lighting changes:"
+then the room's own dusk or night wording from below, with the sky written as a paper backdrop
+("the paper backdrop is now lit a soft warm peach fading up to pale lavender", "a deep dark
+navy blue"), and end with the screen rule plus "Handmade claymation film set, identical design.
+No text, no logos, no people."
+
+Two things the clay changed for the build: the living room's screen picks up light at one
+corner, so the script can no longer find it by its darkness and it is measured by hand
+(`screen_box`), and the living room and creative room walls are given by hand (`wall`), since
+the strip the script samples lands on a window or the amber cove.
 
 ## Living room (double-height)
 

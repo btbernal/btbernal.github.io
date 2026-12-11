@@ -3,8 +3,9 @@
 Brian's portfolio: a house you walk through. You land in front of a little clay model of the
 house with its front wall off, so every room shows at a glance, and a small clay figure walks
 up the path and waves you in. Through the front door is a gallery wall with one frame per
-project, and each frame takes you to the room that project lives in. Every scene is a
-rendered still with real, live web content laid over it, and the light follows the visitor's
+project, and each frame takes you to the room that project lives in. The gallery and the
+rooms are clay film sets like the model outside. Every scene is a rendered still with real,
+live web content laid over it, and the light follows the visitor's
 own clock (day, dusk, night).
 
 Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub Pages.
@@ -122,10 +123,9 @@ Then open http://localhost:8000.
 3. Run `python3 tools/build_assets.py` (needs Pillow 11.3 or newer and numpy, plus ffmpeg for
    the walk-up clip). Add room names to rebuild only those: `python3 tools/build_assets.py outside`.
 
-The script measures the living room screen and the gallery frames for you, so the panel and
-the prints land on them without hand-tuning. A few spots are measured by hand in
-`tools/sources.json`: the front door (`door`), the kitchen and creative room screens
-(`screen_box`), the pendant light that hangs in front of the kitchen screen (`screen_cut`),
+The script measures the gallery frames for you, so the prints land on them without
+hand-tuning. A few spots are measured by hand in `tools/sources.json`: the front door
+(`door`), each room's screen (`screen_box`), the pendant light that hangs in front of the kitchen screen (`screen_cut`),
 the part of the kitchen the room opens on (`view`), and the patch of the outside still the
 figure walks through (`figure.box`).
 

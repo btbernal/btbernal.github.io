@@ -43,7 +43,9 @@
     // something hanging in front of the screen (the kitchen's pendant light): cut its outline out of the panel
     if (shot.cut) {
       const pts = shot.cut.map(([x, y]) => `${(((x - x0) / (x1 - x0)) * PW).toFixed(1)}px ${(((y - y0) / (y1 - y0)) * PH).toFixed(1)}px`);
-      screen.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${pts.join(", ")}, ${pts[0]}, 0 0)`;
+      // the outer box reaches a little past the screen, so where the cut crosses the screen's edge no sliver of screen is left
+      const a = "-4px", b = "calc(100% + 4px)";
+      screen.style.clipPath = `polygon(evenodd, ${a} ${a}, ${b} ${a}, ${b} ${b}, ${a} ${b}, ${a} ${a}, ${pts.join(", ")}, ${pts[0]}, ${a} ${a})`;
     }
     const me = (R[r.id] = { ...r, S, x0, x1, y0, y1, PW, view: shot.view || [0, 0, 1, 1], screen, glow, panel: $(".panel", stage), cur: 0 });
     stages[r.id] = stage;
