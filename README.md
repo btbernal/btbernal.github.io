@@ -3,8 +3,9 @@
 Brian's portfolio: a house you walk through. You land in front of a little clay model of the
 house with its front wall off, so every room shows at a glance, and a small clay figure walks
 up the path and waves you in. Through the front door is a gallery wall with one frame per
-project, and each frame takes you to the room that project lives in. Every scene is a
-rendered still with real, live web content laid over it, and the light follows the visitor's
+project, and each frame takes you to the room that project lives in. The gallery and the
+rooms are clay film sets like the model outside. Every scene is a rendered still with real,
+live web content laid over it, and the light follows the visitor's
 own clock (day, dusk, night).
 
 Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub Pages.
@@ -19,6 +20,7 @@ Plain HTML, CSS and JavaScript. No build step and no framework. Hosted on GitHub
 | `assets/site.css` | All styling, including the prints on the gallery wall and the panels on the screen. |
 | `assets/rooms.js` | Written by the build script: where the door, the frames and the screen sit in each render. |
 | `assets/rooms/outside/`, `gallery/`, `kitchen/`, `living/`, `creative/` | Each scene in day, dusk and night, as AVIF and WebP at two or three sizes. `outside/` also holds the figure at the door (`figure-*.webp`) and the clip of him walking up (`walk-day.mp4`). The gallery and the rooms each hold a depth map (`depth.webp`) for the camera's sway. |
+| `assets/rooms/welcome/` | The greeting at the door: Brian holding it open, shown for a moment on the way in from outside. Its words are `outside.welcome` in `content.js`. Delete that line to walk straight in. |
 | `assets/sites/` | Pictures and highlight reels of live websites that show on a room's screen (VisionLive today, client sites later). |
 | `assets/films/` | Product films that play on a room's screen (Noisefloor today, VisionLive waiting for a yes), each with its last frame, and its wordmark when the film doesn't carry its own. |
 | `assets/brian.webp`, `assets/about/` | The portrait on the about screen (cut off its backdrop by `tools/portrait.py`, so it stands in the screen's own colours), and the wide pictures on its three cards (696 by 276). The cards, their words and where each one leads are in `content.js`. |
@@ -122,10 +124,9 @@ Then open http://localhost:8000.
 3. Run `python3 tools/build_assets.py` (needs Pillow 11.3 or newer and numpy, plus ffmpeg for
    the walk-up clip). Add room names to rebuild only those: `python3 tools/build_assets.py outside`.
 
-The script measures the living room screen and the gallery frames for you, so the panel and
-the prints land on them without hand-tuning. A few spots are measured by hand in
-`tools/sources.json`: the front door (`door`), the kitchen and creative room screens
-(`screen_box`), the pendant light that hangs in front of the kitchen screen (`screen_cut`),
+The script measures the gallery frames for you, so the prints land on them without
+hand-tuning. A few spots are measured by hand in `tools/sources.json`: the front door
+(`door`), each room's screen (`screen_box`), the pendant light that hangs in front of the kitchen screen (`screen_cut`),
 the part of the kitchen the room opens on (`view`), and the patch of the outside still the
 figure walks through (`figure.box`).
 

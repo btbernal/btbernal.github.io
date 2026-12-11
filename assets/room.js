@@ -43,7 +43,9 @@
     // something hanging in front of the screen (the kitchen's pendant light): cut its outline out of the panel
     if (shot.cut) {
       const pts = shot.cut.map(([x, y]) => `${(((x - x0) / (x1 - x0)) * PW).toFixed(1)}px ${(((y - y0) / (y1 - y0)) * PH).toFixed(1)}px`);
-      screen.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${pts.join(", ")}, ${pts[0]}, 0 0)`;
+      // the outer box reaches a little past the screen, so where the cut crosses the screen's edge no sliver of screen is left
+      const a = "-4px", b = "calc(100% + 4px)";
+      screen.style.clipPath = `polygon(evenodd, ${a} ${a}, ${b} ${a}, ${b} ${b}, ${a} ${b}, ${a} ${a}, ${pts.join(", ")}, ${pts[0]}, ${a} ${a})`;
     }
     const me = (R[r.id] = { ...r, S, x0, x1, y0, y1, PW, view: shot.view || [0, 0, 1, 1], screen, glow, panel: $(".panel", stage), cur: 0 });
     stages[r.id] = stage;
@@ -455,7 +457,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   // Go to a scene. Going deeper, the camera pushes toward `focus` (the door, a frame) while the
   // view washes to the next wall's colour, and the next scene settles in from slightly close.
   // Going back, or across to another room, the view just washes over.
-  function go(to, { slide, focus, instant } = {}) {
+  function go(to, { slide, focus, instant, greet } = {}) {
     if (to === scene) { if (R[to] && slide != null && slide !== index) show(slide); return; }
     if (busy) { queued = [to, { slide, instant }]; return; }
     busy = true;
@@ -467,7 +469,12 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       if (queued) { const q = queued; queued = null; go(...q); }
     };
     if (zoomed) { zoomed = false; setZoom(false); }
-    if (!from || instant || reduced) { ready.then(() => { enter(to); camera.style.transform = ""; done(); }); return; }
+    // through the front door: the greeting, if its picture gets here in time
+    const hello = greet && from === "outside" && to === "gallery" && !instant ? Promise.race([loadGreet(light), wait(1600).then(() => null)]) : null;
+    if (!from || instant || reduced) {
+      Promise.all([ready, hello]).then(([, pic]) => (pic ? welcome(pic) : null)).then(() => { enter(to); camera.style.transform = ""; done(); });
+      return;
+    }
 
     const g = geo[from], [x, y] = focus || [g.fx, g.fy], z = deeper ? 2.3 : 1;
     veil.style.background = SHOTS[to].wall[light];
@@ -475,7 +482,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
     room.classList.add("is-walking");
     camera.style.transition = "transform 1s cubic-bezier(.55,.05,.85,.45)";
     camera.style.transform = z === 1 ? "" : `translate(${x * (1 - z)}px,${y * (1 - z)}px) scale(${z})`;
-    Promise.all([ready, wait(deeper ? 900 : 420)]).then(() => {
+    Promise.all([ready, wait(deeper ? 900 : 420), hello]).then(([, , pic]) => (pic ? welcome(pic) : null)).then(() => {
       enter(to);
       const n = geo[to], z2 = deeper ? 1.14 : across ? 1.05 : 1;
       camera.style.transition = "none";
@@ -485,6 +492,50 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
       camera.style.transform = "";
       room.classList.remove("is-walking");
       setTimeout(() => { camera.style.transition = ""; done(); }, 650);
+    });
+  }
+
+  // The greeting at the door. On the way in through the front door Brian holds it open for a moment,
+  // over the wash between the two scenes, and then the gallery settles in behind it. A tap or a key moves on.
+  const HELLO = SITE.outside.welcome, greetBox = $("#greet"), greetShots = {};
+  function loadGreet(state) {
+    if (!HELLO || !greetBox || !SHOTS.welcome || !SHOTS.welcome.states.includes(state)) return Promise.resolve(null);
+    if (greetShots[state]) return greetShots[state];
+    const base = `assets/rooms/welcome/${state}`, sizes = `max(100vw, ${Math.round(100 * SHOTS.welcome.aspect)}vh)`;
+    const set = ext => [1280, 1920].map(w => `${base}-${w}.${ext} ${w}w`).join(", ");
+    const pic = document.createElement("picture");
+    pic.innerHTML =
+      `<source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">` +
+      `<img src="${base}-1920.webp" srcset="${set("webp")}" sizes="${sizes}" alt="" decoding="async">`;
+    const img = pic.lastChild;
+    greetShots[state] = new Promise(res => {
+      img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => res(pic));
+      img.onerror = () => { greetShots[state] = null; res(null); };   // no picture: walk straight in, and try again next time
+    });
+    $(".greet-shots", greetBox).appendChild(pic);
+    return greetShots[state];
+  }
+  function welcome(pic) {
+    $$("picture", greetBox).forEach(p => p.classList.toggle("on", p === pic));
+    $("#greet-line").textContent = HELLO.line || "";
+    $("#greet-next").textContent = HELLO.next || "";
+    greetBox.classList.remove("out");
+    greetBox.classList.add("on");
+    room.classList.add("is-greeting");
+    return new Promise(res => {
+      let over = false;
+      const end = () => {
+        if (over) return;
+        over = true;
+        removeEventListener("pointerdown", end, true);
+        removeEventListener("keydown", end, true);
+        greetBox.classList.add("out");   // it fades away as the gallery settles in behind it
+        room.classList.remove("is-greeting");
+        setTimeout(() => { greetBox.classList.remove("on", "out"); $("#greet-line").textContent = $("#greet-next").textContent = ""; }, 700);
+        res();
+      };
+      setTimeout(end, 2800);
+      setTimeout(() => { if (!over) { addEventListener("pointerdown", end, true); addEventListener("keydown", end, true); } }, 450);
     });
   }
 
@@ -515,8 +566,8 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
   if (O.shortcut && O.shortcut.to !== "outside" && (SCENES.includes(O.shortcut.to) || slides.some(s => s.id === O.shortcut.to))) shortcut.textContent = O.shortcut.label; else shortcut.hidden = true;
   const door = $("#door");
   door.style.cssText = `left:${DOOR[0] * 100}%;top:${DOOR[1] * 100}%;width:${(DOOR[2] - DOOR[0]) * 100}%;height:${(DOOR[3] - DOOR[1]) * 100}%`;
-  door.addEventListener("click", () => nav("gallery", { focus: centre(door) }));
-  $("#enter").addEventListener("click", () => nav("gallery", { focus: centre(door) }));
+  door.addEventListener("click", () => nav("gallery", { focus: centre(door), greet: true }));
+  $("#enter").addEventListener("click", () => nav("gallery", { focus: centre(door), greet: true }));
   shortcut.addEventListener("click", () => nav(O.shortcut.to, { focus: centre(door) }));
   $("#home").addEventListener("click", e => { e.preventDefault(); if (scene !== "outside") nav("outside"); });
 
@@ -945,7 +996,7 @@ vec2 q=uv+cam*t;gl_FragColor=mix(texture2D(A,q),texture2D(B,q),fade);}`;
 
   // fetch what comes next quietly: the gallery from outside, then this scene's other lights
   if (!saveData) addEventListener("load", () => {
-    setTimeout(() => { if (scene === "outside") loadShot("gallery", light); }, 1800);
+    setTimeout(() => { if (scene === "outside") { loadShot("gallery", light); loadGreet(light); } }, 1800);
     setTimeout(() => { if (scene) SHOTS[scene].states.forEach(s => loadShot(scene, s)); }, 4500);
   });
 })();

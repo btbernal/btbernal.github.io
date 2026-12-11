@@ -68,6 +68,8 @@ window.SITE = {
     line: "I'm Brian, founder of VisionLive. I also freelance, building tools and websites for businesses. My creative projects live here too. Come see each room as I build it.",
     enter: "Step inside",
     shortcut: { label: "See the gallery", to: "gallery" },        // "to" is "gallery", a room's id, or a project id from below
+    // what I say as I hold the door open, on the way in through the front door (delete this line to walk straight in)
+    welcome: { line: "Glad you're here.", next: "My work is right through here." },
   },
 
   // just inside the front door

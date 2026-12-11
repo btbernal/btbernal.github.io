@@ -5,11 +5,48 @@ OpenArt. Day shots come from GPT Image 2.6 Sunburst (16:9, 2K, quality high). Du
 night are Nano Banana Pro edits of the day shot (image to image, 16:9, 2K), which keeps the
 camera, furniture and screen in the same place.
 
+**The inside is clay now, like the outside.** Each room below was first made as a photoreal
+render (those prompts are kept, since they set the layout), then redrawn as a handmade clay
+film set. See "Clay rooms" right below for how. The photoreal renders are no longer on the site.
+
 Rule for every shot: the wall screen is a plain matte black rectangle, facing the camera,
 turned off, with nothing reflected on it. The site finds it by its darkness.
 
 Shared house palette: white walls, black window and frame lines, pale natural oak floors,
 greige and cream upholstery, green plants, bronze and brass details, one cognac or rust accent.
+
+## Clay rooms (the look of every inside scene)
+
+The clay day shot of a room is a redraw of its photoreal day shot, so the camera, furniture,
+screen and frames stay where the site expects them. Dusk and night are then Nano Banana Pro
+edits of the clay day shot (image to image, 16:9, 2K, the kitchen at 4K), and the depth map is
+made again from the clay day shot.
+
+**Day** (Nano Banana Pro, image to image, the photoreal day shot as the reference)
+
+> Redraw the exact room from the reference image as a handcrafted stop-motion miniature film set, like a premium claymation film. Keep the identical camera position, lens and framing, and the identical layout: every wall, window, piece of furniture, plant and object stays in exactly the same place and at the same size. Only the material and craft change: everything now looks hand-made at small scale from sculpted clay and painted wood, with soft slightly rounded edges, subtle fingerprints and gentle tool marks, matte surfaces, chunky simplified shapes, rich but tasteful color. The large wall screen stays exactly where it is, a perfectly flat, perfectly rectangular plain matte black panel with crisp straight edges, turned off, nothing reflected on it. No text, no logos, no watermark, no people.
+
+What each room needed on top of that:
+
+- **Living room:** the trees in the windows came back cartoonish under a bright blue sky. One more edit changed only the view: "small finely sculpted miniature live oak trees with slim brown clay trunks and muted olive-green clay foliage" in front of "a soft, pale, slightly hazy sky-blue paper backdrop".
+- **Gallery:** the first pass was barely clay. The second used two references, the photoreal gallery for the layout and the clay living room for the style only, named the clay on each thing (sofa, frames, lamp, tree, railing), and said "each frame interior stays a perfectly flat, perfectly rectangular, plain light-gray blank print".
+- **Kitchen:** the same prompt at 4K, with the kitchen's own things named.
+- **Creative room:** Nano Banana Pro kept handing back the photoreal room, three times. GPT Image 2.6 Sunburst (image to image, 2K, quality high) did it in one go: "Rebuild this exact room as a handmade plasticine claymation miniature set", with "chunky toy-like clay guitars". It comes out a chunkier clay than the other rooms and it moves things a little, so the screen was measured again by hand.
+- Using the outside clay model as the style reference did not work. The room came back almost photoreal.
+
+**Dusk and night** (Nano Banana Pro edits of the clay day shot)
+
+Start with "The exact same handmade clay miniature film set as the reference image: identical
+camera, framing, layout and objects, every edge in the same place. Only the lighting changes:"
+then the room's own dusk or night wording from below, with the sky written as a paper backdrop
+("the paper backdrop is now lit a soft warm peach fading up to pale lavender", "a deep dark
+navy blue"), and end with the screen rule plus "Handmade claymation film set, identical design.
+No text, no logos, no people."
+
+Two things the clay changed for the build: the living room's screen picks up light at one
+corner, so the script can no longer find it by its darkness and it is measured by hand
+(`screen_box`), and the living room and creative room walls are given by hand (`wall`), since
+the strip the script samples lands on a window or the amber cove.
 
 ## Living room (double-height)
 
@@ -79,6 +116,18 @@ start frame and the figure shot as the end frame (and the same again with the tw
 so the clip is cut at 5.45 seconds (`end` in `tools/sources.json`).
 
 > Stop-motion claymation, locked-off static camera on a tripod, no camera movement, no zoom, no cuts. The miniature cutaway house set stays perfectly still and unchanged the whole time. A small clay puppet man with short curly dark hair and a dark mustache and short beard, in a charcoal sweater, dark jeans and white sneakers, walks in from the bottom edge of the frame, strolling up the pale stone paver path toward the front doors with a cheerful bouncy stop-motion walk, seen from behind. When he reaches the porch steps just right of the glass front doors he stops, turns around to face the camera, smiles, raises his right arm in a big friendly wave and holds his left hand out toward the doors to invite the viewer in. He ends exactly in the pose of the final frame and holds still.
+
+## The greeting at the door (`welcome`)
+
+Shown for a moment between the outside and the gallery. Nano Banana Pro, image to image, 16:9,
+2K, with two references: the outside day shot with the figure (for him) and the clay living room
+(for the style). Dusk and night are edits of the day shot with the clay light wording, plus "the
+same clay puppet man in exactly the same place and pose".
+
+> A new camera shot inside the same handmade stop-motion claymation miniature world as the reference images ... we stand on the pale limestone front porch looking straight in through the open black steel and glass double front doors of the house. In the open doorway, in the lower centre of the frame and close to the camera, seen from the knees up, stands the same clay puppet man as in reference image 1 ... He faces the camera and welcomes us in: one hand holds the door open and his other arm sweeps back toward the room behind him. Behind him, a little soft with depth, the big bright double-height foyer of the house: white plaster clay walls, pale oak plank floor, a staircase rising along the right wall with a thin black railing, an upper landing across the back with a black railing and three doors, and a straight hallway on the ground floor leading away with one door ajar spilling warm light. A small olive tree in a clay pot beside the door, limestone clay door surround at the edges of the frame. Soft bright daylight. Exactly one figure. No text, no letters, no logos, no watermark.
+
+Two more sketches from the same session were not built: the foyer as the hub (doors for rooms)
+and a blueprint floor-plan model. They are in OpenArt next to this one.
 
 ## Gallery wall
 

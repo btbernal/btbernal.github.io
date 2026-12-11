@@ -87,6 +87,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .veil { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
 .is-walking .veil { opacity: 1; transition: opacity .46s ease .42s; }
 .is-walking.is-back .veil { transition: opacity .38s ease; }
+/* The greeting at the door: Brian holding it open, over the wash between the outside and the gallery. */
+.greet { position: absolute; inset: 0; z-index: 5; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; background: var(--wall); transition: opacity .6s ease; }
+.greet.on { opacity: 1; visibility: visible; pointer-events: auto; cursor: pointer; }
+.greet.out { opacity: 0; }
+.is-greeting .hud, .is-greeting .hero { opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+.greet picture { position: absolute; inset: 0; display: none; }
+.greet picture.on { display: block; }
+.greet img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 58%; transform-origin: 62% 60%; }
+.greet.on img { animation: step-up 3.6s cubic-bezier(.2, .55, .3, 1) both; }
+@keyframes step-up { from { transform: scale(1); } to { transform: scale(1.07); } }
+.greet-words {
+  position: absolute; left: 50%; bottom: max(34px, 6vh, env(safe-area-inset-bottom) + 22px); transform: translateX(-50%);
+  display: grid; gap: 2px; width: max-content; max-width: calc(100% - 32px); padding: 14px 24px 16px; border-radius: 18px; text-align: center;
+}
+.greet-words strong { font-size: 22px; font-weight: 500; letter-spacing: -.01em; line-height: 1.2; }
+.greet-words span { color: var(--fg-soft); text-wrap: balance; }
 .hud, .hero { transition: opacity .5s ease .3s; }
 .is-walking .hud, .is-walking .hero { opacity: 0; transition: opacity .22s ease; }
 
@@ -643,5 +659,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .m-reel li, .m-text { transition: none; }
   .drift, .rise, .p-site, .board li, .board li::before, .a-noise i, .a-disc, .a-page > *, .door::before, .frames.deal .print { animation: none; }
   .camera, .btn, .btn svg, .print { transition: none; }
-  .shot, .stage, body, .surface, .glow, .veil { transition-duration: .3s; }
+  .shot, .stage, body, .surface, .glow, .veil, .greet { transition-duration: .3s; }
+  .greet.on img { animation: none; }
 }
